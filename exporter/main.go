@@ -1,0 +1,172 @@
+// Command quizexport turns blunderDB collections into the quiz file the web app reads.
+package main
+
+import (
+	"database/sql"
+	"encoding/json"
+	"errors"
+	"flag"
+	"fmt"
+	"log"
+	"net/url"
+	"os"
+	"path/filepath"
+	"strings"
+
+	"github.com/kevung/blunderdb/pkg/blunderdb/database"
+)
+
+type quizFile struct {
+	Collections []quizCollection    `json:"collections"`
+	Questions   map[int64]*question `json:"questions"`
+}
+
+type quizCollection struct {
+	Name        string  `json:"name"`
+	QuestionIDs []int64 `json:"questionIds"`
+}
+
+type nameList []string
+
+func (n *nameList) String() string     { return strings.Join(*n, ", ") }
+func (n *nameList) Set(s string) error { *n = append(*n, s); return nil }
+
+func main() {
+	log.SetFlags(0)
+	var names nameList
+	dbPath := flag.String("db", "", "blunderDB file (.db)")
+	out := flag.String("out", "quiz.json", "quiz file to write")
+	flag.Var(&names, "collection", "collection to export (repeat for several)")
+	flag.Parse()
+
+	if err := run(*dbPath, *out, names); err != nil {
+		log.Fatal("Error: ", err)
+	}
+}
+
+func run(dbPath, out string, names []string) error {
+	if dbPath == "" {
+		return errors.New("--db is required")
+	}
+	db, cleanup, err := openCopy(dbPath)
+	if err != nil {
+		return err
+	}
+	defer cleanup()
+
+	collections, err := selectCollections(db, names)
+	if err != nil {
+		return err
+	}
+	quiz, err := buildQuiz(db, collections)
+	if err != nil {
+		return err
+	}
+	if len(quiz.Questions) == 0 {
+		return errors.New("no usable position in these collections, nothing written")
+	}
+	data, err := json.Marshal(quiz)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(out, data, 0o644)
+}
+
+// openCopy opens a temporary copy, because opening a file in blunderDB can upgrade it for good.
+// VACUUM INTO also picks up changes that a running blunderDB has not merged into the file yet.
+func openCopy(path string) (*database.Database, func(), error) {
+	if _, err := os.Stat(path); err != nil {
+		return nil, nil, err
+	}
+	absPath, err := filepath.Abs(path)
+	if err != nil {
+		return nil, nil, err
+	}
+	dir, err := os.MkdirTemp("", "quizexport-")
+	if err != nil {
+		return nil, nil, err
+	}
+	removeDir := func() { os.RemoveAll(dir) }
+	copyPath := filepath.Join(dir, "copy.db")
+
+	source := url.URL{Scheme: "file", Path: absPath, RawQuery: "mode=ro"}
+	src, err := sql.Open("sqlite", source.String())
+	if err != nil {
+		removeDir()
+		return nil, nil, err
+	}
+	defer src.Close()
+	if _, err := src.Exec("VACUUM INTO ?", copyPath); err != nil {
+		removeDir()
+		return nil, nil, fmt.Errorf("copying %s: %w", path, err)
+	}
+
+	db := database.NewDatabase()
+	if err := db.OpenDatabase(copyPath); err != nil {
+		removeDir()
+		return nil, nil, fmt.Errorf("opening the copy of %s: %w", path, err)
+	}
+	return db, func() { db.Close(); removeDir() }, nil
+}
+
+func selectCollections(db *database.Database, names []string) ([]database.Collection, error) {
+	all, err := db.GetAllCollections()
+	if err != nil {
+		return nil, err
+	}
+	byName := map[string]database.Collection{}
+	available := "Available collections:"
+	for _, c := range all {
+		byName[c.Name] = c
+		available += "\n  " + c.Name
+	}
+	if len(names) == 0 {
+		return nil, fmt.Errorf("name at least one --collection. %s", available)
+	}
+
+	var selected []database.Collection
+	for _, name := range names {
+		c, found := byName[name]
+		if !found {
+			return nil, fmt.Errorf("no collection named %q. %s", name, available)
+		}
+		selected = append(selected, c)
+	}
+	return selected, nil
+}
+
+func buildQuiz(db *database.Database, collections []database.Collection) (*quizFile, error) {
+	quiz := &quizFile{Questions: map[int64]*question{}}
+	for _, c := range collections {
+		positions, err := db.GetCollectionPositions(c.ID)
+		if err != nil {
+			return nil, fmt.Errorf("reading %q: %w", c.Name, err)
+		}
+		ids := []int64{}
+		for _, pos := range positions {
+			q, err := loadQuestion(db, pos)
+			if err != nil {
+				fmt.Printf("  skipped position %d in %q: %v\n", pos.ID, c.Name, err)
+				continue
+			}
+			quiz.Questions[pos.ID] = q
+			ids = append(ids, pos.ID)
+		}
+		fmt.Printf("%s: %d of %d positions\n", c.Name, len(ids), len(positions))
+		if len(ids) > 0 {
+			quiz.Collections = append(quiz.Collections, quizCollection{Name: c.Name, QuestionIDs: ids})
+		}
+	}
+	return quiz, nil
+}
+
+func loadQuestion(db *database.Database, pos database.Position) (*question, error) {
+	analysis, err := db.LoadAnalysis(pos.ID)
+	if errors.Is(err, sql.ErrNoRows) || (err == nil && analysis == nil) {
+		return nil, errNoAnalysis
+	}
+	if err != nil {
+		return nil, err
+	}
+	return newQuestion(pos, analysis)
+}

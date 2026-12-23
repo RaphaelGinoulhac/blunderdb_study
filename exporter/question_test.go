@@ -1,0 +1,206 @@
+package main
+
+import (
+	"crypto/sha256"
+	"errors"
+	"os"
+	"path/filepath"
+	"testing"
+
+	"github.com/kevung/blunderdb/pkg/blunderdb/database"
+	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
+)
+
+func openingPosition(die1, die2 int) domain.Position {
+	pos := domain.InitializePosition()
+	pos.DecisionType = domain.CheckerAction
+	pos.Dice = [2]int{die1, die2}
+	return pos
+}
+
+// movesOf builds an analysis whose candidates each cost 0.050 more than the previous one.
+func movesOf(notations ...string) *domain.PositionAnalysis {
+	var moves []domain.CheckerMove
+	for i, n := range notations {
+		cost := 0.05 * float64(i)
+		moves = append(moves, domain.CheckerMove{Index: i, Move: n, Equity: -cost, EquityError: &cost})
+	}
+	return &domain.PositionAnalysis{CheckerAnalysis: &domain.CheckerAnalysis{Moves: moves}}
+}
+
+func labels(choices []choice) []string {
+	var out []string
+	for _, c := range choices {
+		out = append(out, c.Label)
+	}
+	return out
+}
+
+func assertLabels(t *testing.T, got []choice, want ...string) {
+	t.Helper()
+	l := labels(got)
+	if len(l) != len(want) {
+		t.Fatalf("choices = %v, want %v", l, want)
+	}
+	for i := range want {
+		if l[i] != want[i] {
+			t.Fatalf("choices = %v, want %v", l, want)
+		}
+	}
+}
+
+var opening31 = []string{"8/5 6/5", "24/23 13/10", "24/21 24/23", "13/10 6/5", "24/20", "13/9"}
+
+func TestPlayedMoveTakesTheFourthSlot(t *testing.T) {
+	a := movesOf(opening31...)
+	a.PlayedMoves = []string{"13/9"}
+	q, err := newQuestion(openingPosition(3, 1), a)
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertLabels(t, q.Choices, "8/5 6/5", "24/23 13/10", "24/21 24/23", "13/9")
+	if !q.Choices[3].Played || q.Choices[3].Correct {
+		t.Errorf("blunder = %+v, want played and wrong", q.Choices[3])
+	}
+}
+
+func TestPlayedMoveInTopThreeKeepsFourthBest(t *testing.T) {
+	a := movesOf(opening31...)
+	a.PlayedMoves = []string{"13/10 24/23"} // same move, written in the other order
+	q, err := newQuestion(openingPosition(3, 1), a)
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertLabels(t, q.Choices, "8/5 6/5", "24/23 13/10", "24/21 24/23", "13/10 6/5")
+	if !q.Choices[1].Played {
+		t.Error("the played move was not recognised")
+	}
+}
+
+func TestSingleMoveIsSkipped(t *testing.T) {
+	_, err := newQuestion(openingPosition(3, 1), movesOf("8/5 6/5"))
+	if !errors.Is(err, errTooFewChoices) {
+		t.Errorf("err = %v, want errTooFewChoices", err)
+	}
+}
+
+func cubePosition(value, owner int) domain.Position {
+	pos := domain.InitializePosition()
+	pos.DecisionType = domain.CubeAction
+	pos.Cube = domain.Cube{Value: value, Owner: owner}
+	return pos
+}
+
+func cubeAnalysis(noDouble, take, pass float64, played string) *domain.PositionAnalysis {
+	return &domain.PositionAnalysis{
+		DoublingCubeAnalysis: &domain.DoublingCubeAnalysis{
+			CubefulNoDoubleEquity: noDouble, CubefulDoubleTakeEquity: take, CubefulDoublePassEquity: pass,
+		},
+		PlayedCubeActions: []string{played},
+	}
+}
+
+func TestDoubleQuestion(t *testing.T) {
+	cases := []struct {
+		name                 string
+		noDouble, take, pass float64
+		played               string
+		wantCorrect          []bool
+		wantCost             []float64
+		wantPlayed           []bool
+	}{
+		{"no double", 0.4, 0.2, 1, "Double/Take",
+			[]bool{true, false, false, false}, []float64{0, 0.2, 1, 0}, []bool{false, true, false, false}},
+		{"double, take", 0.4, 0.5, 1, "No Double",
+			[]bool{false, true, false, false}, []float64{0.1, 0, 0.5, 0.1}, []bool{true, false, false, false}},
+		{"double, pass", 0.9, 1.3, 1, "Double, Pass",
+			[]bool{false, false, true, false}, []float64{0.1, 0.3, 0, 0.1}, []bool{false, false, true, false}},
+		{"too good", 1.2, 1.7, 1, "No Double",
+			[]bool{false, false, false, true}, []float64{0, 0.9, 0.2, 0}, []bool{false, false, false, true}},
+		{"close double", 0.49, 0.5, 1, "Double",
+			[]bool{true, true, false, false}, []float64{0.01, 0, 0.5, 0.01}, []bool{false, true, true, false}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			q, err := newQuestion(cubePosition(0, domain.None), cubeAnalysis(tc.noDouble, tc.take, tc.pass, tc.played))
+			if err != nil {
+				t.Fatal(err)
+			}
+			for i, c := range q.Choices {
+				if c.Correct != tc.wantCorrect[i] || c.Cost != tc.wantCost[i] || c.Played != tc.wantPlayed[i] {
+					t.Errorf("%s: got %+v, want correct=%v cost=%v played=%v",
+						c.Label, c, tc.wantCorrect[i], tc.wantCost[i], tc.wantPlayed[i])
+				}
+			}
+		})
+	}
+}
+
+func TestTakeQuestion(t *testing.T) {
+	// The cube is turned and unowned: the opponent has just doubled.
+	q, err := newQuestion(cubePosition(1, domain.None), cubeAnalysis(0.7, 1.1, 1, "Take"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertLabels(t, q.Choices, "Take", "Pass")
+	take, pass := q.Choices[0], q.Choices[1]
+	if take.Correct || take.Cost != 0.1 || !take.Played {
+		t.Errorf("take = %+v, want wrong, cost 0.1, played", take)
+	}
+	if !pass.Correct || pass.Cost != 0 {
+		t.Errorf("pass = %+v, want correct", pass)
+	}
+}
+
+func TestExportLeavesTheSourceUntouched(t *testing.T) {
+	dir := t.TempDir()
+	src, out := filepath.Join(dir, "my library.db"), filepath.Join(dir, "quiz.json")
+	createLibrary(t, src)
+	before := checksum(t, src)
+
+	if err := run(src, out, []string{"Blunders"}); err != nil {
+		t.Fatal(err)
+	}
+	if checksum(t, src) != before {
+		t.Error("the source database changed")
+	}
+	if _, err := os.Stat(out); err != nil {
+		t.Error(err)
+	}
+	if err := run(src, out, []string{"Nope"}); err == nil {
+		t.Error("an unknown collection should be an error")
+	}
+}
+
+func createLibrary(t *testing.T, path string) {
+	t.Helper()
+	db := database.NewDatabase()
+	if err := db.SetupDatabase(path); err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	pos := openingPosition(3, 1)
+	posID, err := db.SavePosition(&pos)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveAnalysis(posID, *movesOf(opening31...)); err != nil {
+		t.Fatal(err)
+	}
+	collectionID, err := db.CreateCollection("Blunders", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := db.AddPositionToCollection(collectionID, posID); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func checksum(t *testing.T, path string) [32]byte {
+	t.Helper()
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return sha256.Sum256(data)
+}
