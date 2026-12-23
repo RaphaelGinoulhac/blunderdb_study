@@ -12,11 +12,13 @@ On the iPhone: Share > Add to Home Screen.
 
 | Collection | Positions in the quiz | Comes from | How it is made |
 |---|---|---|---|
-| Cube | 110 | `2026_08_29(1).db` | Picked by hand in blunderDB |
-| Checker | 34 | `2026_08_29(1).db` | Picked by hand in blunderDB |
-| Blunders | 953 of 959 | `2026_08_29(1).db` | `./make-blunders.sh "2026_08_29(1).db"` |
+| Cube Collection | 109 | `2026_08_29(1).db` | Picked by hand in blunderDB |
+| Checker Collection | 34 | `2026_08_29(1).db` | Picked by hand in blunderDB |
+| Blunders or Comments | 953 of 959 | `2026_08_29(1).db` | `./make-blunders.sh "2026_08_29(1).db"` |
 
-"Blunders" holds your own decisions (player 1) that lost more than 0.080 equity, plus every position you commented or flagged. Six positions are left out of the quiz because they have fewer than two choices.
+"Blunders or Comments" holds your own decisions (player 1) that lost more than 0.080 equity, plus every position you commented or flagged, including comments and flags on an opponent's decision. Six positions are left out of the quiz because they have fewer than two choices.
+
+The quiz also shows "All", every position of the three collections together.
 
 The `.db` files are not in git.
 
@@ -30,19 +32,19 @@ It re-exports the three collections, asks for confirmation, then pushes. The sit
 
 ## Rebuild from scratch
 
-1. **Blunders collection.** Close blunderDB, then:
+1. **Blunders or Comments collection.** Close blunderDB, then:
    ```bash
    ./make-blunders.sh "2026_08_29(1).db"
    ```
    It keeps a backup as `2026_08_29(1).db.bak`, then creates the collection or refreshes it. The rule is in `blunders.sql`: `move.player = 1 AND decision_error_mp > 80`, or a comment not from XG, or the flag. Errors are in thousandths of equity.
 2. **Separate blunders file**, with no matches or player names:
    ```bash
-   cd exporter && go run . --db "../2026_08_29(1).db" --export-db ../blunders.db --collection Blunders
+   cd exporter && go run . --db "../2026_08_29(1).db" --export-db ../blunders.db --collection "Blunders or Comments"
    ```
 3. **Quiz file.** What `publish.sh` runs:
    ```bash
    cd exporter && go run . --db "../2026_08_29(1).db" --out ../docs/quiz.json \
-       --collection Cube --collection Checker --collection Blunders
+       --collection "Cube Collection" --collection "Checker Collection" --collection "Blunders or Comments"
    ```
 4. **App**, only after changing the code in `web/`:
    ```bash

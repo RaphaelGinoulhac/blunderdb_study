@@ -1,18 +1,18 @@
--- Rebuilds the "Blunders" collection from scratch:
+-- Rebuilds the "Blunders or Comments" collection from scratch:
 --   your own decisions (player 1) that lost more than 0.080 equity,
 --   plus every position you commented or flagged.
 -- Error columns are in thousandths of equity. Comments of origin 'xg' came with the match files.
 BEGIN;
 
 INSERT INTO collection (name, description)
-SELECT 'Blunders', 'Built by make-blunders.sh'
-WHERE NOT EXISTS (SELECT 1 FROM collection WHERE name = 'Blunders');
+SELECT 'Blunders or Comments', 'Built by make-blunders.sh'
+WHERE NOT EXISTS (SELECT 1 FROM collection WHERE name = 'Blunders or Comments');
 
 DELETE FROM collection_position
-WHERE collection_id = (SELECT id FROM collection WHERE name = 'Blunders');
+WHERE collection_id = (SELECT id FROM collection WHERE name = 'Blunders or Comments');
 
 INSERT INTO collection_position (collection_id, position_id, sort_order)
-SELECT (SELECT id FROM collection WHERE name = 'Blunders'),
+SELECT (SELECT id FROM collection WHERE name = 'Blunders or Comments'),
        id,
        row_number() OVER (ORDER BY id) - 1
 FROM (
@@ -26,6 +26,6 @@ WHERE id IN (SELECT id FROM position);
 
 COMMIT;
 
-SELECT 'Blunders: ' || count(*) || ' positions'
+SELECT 'Blunders or Comments: ' || count(*) || ' positions'
 FROM collection_position
-WHERE collection_id = (SELECT id FROM collection WHERE name = 'Blunders');
+WHERE collection_id = (SELECT id FROM collection WHERE name = 'Blunders or Comments');

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Creates or refreshes the "Blunders" collection inside a blunderDB file. Keeps a backup.
+# Creates or refreshes the "Blunders or Comments" collection inside a blunderDB file. Keeps a backup.
 # Usage: ./make-blunders.sh <file.db>
 set -euo pipefail
 

@@ -4,7 +4,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 (cd exporter && go run . --db "../2026_08_29(1).db" --out ../docs/quiz.json \
-    --collection Cube --collection Checker --collection Blunders)
+    --collection "Cube Collection" --collection "Checker Collection" --collection "Blunders or Comments")
 
 if [ -z "$(git status --porcelain docs/quiz.json)" ]; then
     echo "Nothing new to publish."
