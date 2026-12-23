@@ -5,3 +5,4 @@ node_modules/
 *.dbx
 /exporter/exporter
 .DS_Store
+*.bak

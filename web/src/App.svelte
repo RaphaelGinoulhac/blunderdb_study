@@ -1,10 +1,14 @@
 <script>
     import { applyThemeTokens } from './board/blunderdb/themes.js';
     import { answer, startSession } from './lib/session.js';
+    import Browse from './Browse.svelte';
+    import Collection from './Collection.svelte';
     import Question from './Question.svelte';
 
     let quiz = $state.raw(null);
     let error = $state('');
+    let collection = $state.raw(null); // the one picked on the first screen
+    let browsing = $state.raw(null); // question ids
     let session = $state.raw(null);
     let theme = $state.raw(applyThemeTokens('system'));
     let asked = $state(0); // remounts Question, even when the same position comes back
@@ -41,22 +45,32 @@
     </main>
 {:else if !quiz}
     <main class="centered"><p>Loading…</p></main>
-{:else if !session}
+{:else if browsing}
+    <Browse ids={browsing} questions={quiz.questions} {theme} onquit={() => (browsing = null)} />
+{:else if !collection}
     <main>
         <h1>Blunders</h1>
         <div class="list">
-            {#each quiz.collections as collection}
-                <button onclick={() => (session = startSession(collection.questionIds))}>
-                    <span>{collection.name}</span><span class="muted">{collection.questionIds.length}</span>
+            {#each quiz.collections as item}
+                <button onclick={() => (collection = item)}>
+                    <span>{item.name}</span><span class="muted">{item.questionIds.length}</span>
                 </button>
             {/each}
             {#if quiz.collections.length > 1}
-                <button onclick={() => (session = startSession(allIds))}>
+                <button onclick={() => (collection = { name: 'All', questionIds: allIds })}>
                     <span>All</span><span class="muted">{allIds.length}</span>
                 </button>
             {/if}
         </div>
     </main>
+{:else if !session}
+    <Collection
+        {collection}
+        questions={quiz.questions}
+        onquiz={(ids) => (session = startSession(ids))}
+        onbrowse={(ids) => (browsing = ids)}
+        onback={() => (collection = null)}
+    />
 {:else if session.queue.length === 0}
     <main class="centered">
         <p class="score">{firstTry} / {session.total}</p>

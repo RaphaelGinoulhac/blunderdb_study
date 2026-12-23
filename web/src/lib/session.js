@@ -18,3 +18,9 @@ export function answer(session, correct) {
     if (correct) return { ...session, queue: rest };
     return { ...session, queue: [...rest, id], missed: [...new Set([...session.missed, id])] };
 }
+
+/** A random index in 0..length-1 other than `index`, so that "Random" always moves. */
+export function randomOtherIndex(index, length) {
+    if (length < 2) return index;
+    return (index + 1 + Math.floor(Math.random() * (length - 1))) % length;
+}

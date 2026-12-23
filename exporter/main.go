@@ -36,9 +36,16 @@ func main() {
 	var names nameList
 	dbPath := flag.String("db", "", "blunderDB file (.db)")
 	out := flag.String("out", "quiz.json", "quiz file to write")
+	exportDB := flag.String("export-db", "", "write the collections to a new blunderDB file instead")
 	flag.Var(&names, "collection", "collection to export (repeat for several)")
 	flag.Parse()
 
+	if *exportDB != "" {
+		if err := exportCollectionDB(*dbPath, *exportDB, names); err != nil {
+			log.Fatal("Error: ", err)
+		}
+		return
+	}
 	if err := run(*dbPath, *out, names); err != nil {
 		log.Fatal("Error: ", err)
 	}
@@ -168,5 +175,24 @@ func loadQuestion(db *database.Database, pos database.Position) (*question, erro
 	if err != nil {
 		return nil, err
 	}
-	return newQuestion(pos, analysis)
+	q, err := newQuestion(pos, analysis)
+	if err != nil {
+		return nil, err
+	}
+	q.Comment, err = loadComments(db, pos.ID)
+	return q, err
+}
+
+// loadComments joins every comment of a position, oldest first. blunderDB's LoadComment
+// returns only the oldest one.
+func loadComments(db *database.Database, positionID int64) (string, error) {
+	entries, err := db.GetCommentsByPosition(positionID) // newest first
+	if err != nil {
+		return "", err
+	}
+	texts := make([]string, len(entries))
+	for i, entry := range entries {
+		texts[len(entries)-1-i] = entry.Text
+	}
+	return strings.Join(texts, "\n\n"), nil
 }

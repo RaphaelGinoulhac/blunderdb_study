@@ -72,6 +72,15 @@ button {
     text-align: center;
 }
 
+.status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    column-gap: 16px;
+    min-height: 44px;
+}
+
 .prompt.right {
     color: var(--color-success);
 }
@@ -148,4 +157,24 @@ button {
 .next {
     position: sticky;
     bottom: calc(env(safe-area-inset-bottom) + 12px);
+}
+
+.list button:disabled {
+    opacity: 0.4;
+}
+
+.secondary {
+    min-height: 52px;
+    border: 2px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-surface);
+}
+
+.comment {
+    padding: 12px 14px;
+    border-left: 4px solid var(--color-primary);
+    border-radius: 4px 12px 12px 4px;
+    background: var(--color-surface);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }

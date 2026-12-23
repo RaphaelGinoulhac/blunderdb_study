@@ -2,43 +2,57 @@
 
 Review [blunderDB](https://github.com/kevung/blunderDB) positions on a phone, as a multiple-choice quiz. The design is in [SPEC.md](SPEC.md), ideas for later in [IMPROVEMENTS.md](IMPROVEMENTS.md).
 
-## Update the quiz
-
-```bash
-./publish.sh ~/path/to/my.db "My blunders" "Cube decisions"
-```
-
-It exports those blunderDB collections, asks for confirmation, then pushes. The site updates a minute or two later, and the phone at its next launch. Your `.db` is never modified. Needs Go.
-
-To list the collections in a file: `cd exporter && go run . --db ~/path/to/my.db`
-
 ## Open the quiz
 
 https://raphaelginoulhac.github.io/blunderdb_study/
 
 On the iPhone: Share > Add to Home Screen.
 
-## First-time setup
+## What is in the quiz
 
-1. Create an empty public repo on your personal GitHub account.
-2. In this folder, with your own details:
+| Collection | Positions in the quiz | Comes from | How it is made |
+|---|---|---|---|
+| Cube | 110 | `2026_08_29(1).db` | Picked by hand in blunderDB |
+| Checker | 34 | `2026_08_29(1).db` | Picked by hand in blunderDB |
+| Blunders | 953 of 959 | `2026_08_29(1).db` | `./make-blunders.sh "2026_08_29(1).db"` |
+
+"Blunders" holds your own decisions (player 1) that lost more than 0.080 equity, plus every position you commented or flagged. Six positions are left out of the quiz because they have fewer than two choices.
+
+The `.db` files are not in git.
+
+## Update the quiz
+
+```bash
+./publish.sh
+```
+
+It re-exports the three collections, asks for confirmation, then pushes. The site updates a minute or two later, and the phone at its next launch. Needs Go. Your `.db` is never modified.
+
+## Rebuild from scratch
+
+1. **Blunders collection.** Close blunderDB, then:
    ```bash
-   git init -b main
-   git config user.name "<name>"
-   git config user.email "<personal email>"
-   git remote add origin <repo url>
-   git add . && git commit -m "Backgammon blunder quiz" && git push -u origin main
+   ./make-blunders.sh "2026_08_29(1).db"
    ```
-3. On GitHub: Settings > Pages > Deploy from a branch > `main`, folder `/docs`.
-4. On the iPhone, open `https://<account>.github.io/<repo>/` in Safari, then Share > Add to Home Screen. Open it once from the icon while online, so it also works offline.
+   It keeps a backup as `2026_08_29(1).db.bak`, then creates the collection or refreshes it. The rule is in `blunders.sql`: `move.player = 1 AND decision_error_mp > 80`, or a comment not from XG, or the flag. Errors are in thousandths of equity.
+2. **Separate blunders file**, with no matches or player names:
+   ```bash
+   cd exporter && go run . --db "../2026_08_29(1).db" --export-db ../blunders.db --collection Blunders
+   ```
+3. **Quiz file.** What `publish.sh` runs:
+   ```bash
+   cd exporter && go run . --db "../2026_08_29(1).db" --out ../docs/quiz.json \
+       --collection Cube --collection Checker --collection Blunders
+   ```
+4. **App**, only after changing the code in `web/`:
+   ```bash
+   cd web && npm install && npm test && npm run build
+   ```
 
 ## Change the app
 
 ```bash
 cd web
-npm install
-npm test
-npm run build     # writes to docs/
 npm run preview   # serves docs/, also to a phone on the same wifi
 ```
 
@@ -46,4 +60,4 @@ Exporter tests: `cd exporter && go test ./...`
 
 ## Credits
 
-The board drawing in `web/src/board/blunderdb/` is copied from blunderDB, and the exporter uses its Go packages. MIT License, Copyright (c) 2024-2026 Kévin Unger. The demo quiz comes from blunderDB's sample library.
+The board drawing in `web/src/board/blunderdb/` is copied from blunderDB, and the exporter uses its Go packages. MIT License, Copyright (c) 2024-2026 Kévin Unger.

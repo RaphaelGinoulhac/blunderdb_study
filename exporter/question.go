@@ -25,27 +25,41 @@ type question struct {
 	Position domain.Position `json:"position"`
 	Kind     string          `json:"kind"` // "checker", "double" or "take"
 	Choices  []choice        `json:"choices"`
+	Chances  *chances        `json:"chances,omitempty"` // cube questions; checker moves carry their own
+	Comment  string          `json:"comment,omitempty"`
 }
 
 type choice struct {
-	Label   string  `json:"label"`
-	Cost    float64 `json:"cost"` // equity lost against the best choice, never negative
-	Correct bool    `json:"correct"`
-	Played  bool    `json:"played"`
+	Label   string   `json:"label"`
+	Cost    float64  `json:"cost"` // equity lost against the best choice, never negative
+	Correct bool     `json:"correct"`
+	Played  bool     `json:"played"`
+	Equity  float64  `json:"equity"` // for the player deciding
+	Chances *chances `json:"chances,omitempty"`
+}
+
+// chances are win, gammon and backgammon percentages.
+type chances struct {
+	You      [3]float64 `json:"you"`
+	Opponent [3]float64 `json:"opponent"`
 }
 
 func newQuestion(pos domain.Position, a *domain.PositionAnalysis) (*question, error) {
 	if pos.DecisionType == domain.CheckerAction {
 		choices, err := checkerChoices(&pos, a)
-		return &question{pos, "checker", choices}, err
+		return &question{Position: pos, Kind: "checker", Choices: choices}, err
 	}
 	if a.DoublingCubeAnalysis == nil {
 		return nil, errNoAnalysis
 	}
+	c := a.DoublingCubeAnalysis
+	you := [3]float64{c.PlayerWinChances, c.PlayerGammonChances, c.PlayerBackgammonChances}
+	opponent := [3]float64{c.OpponentWinChances, c.OpponentGammonChances, c.OpponentBackgammonChances}
 	if domain.IsResponsePosition(&pos) {
-		return &question{pos, "take", takeChoices(a)}, nil
+		// The analysis is the doubler's, and here "you" are the one doubled.
+		return &question{Position: pos, Kind: "take", Choices: takeChoices(a), Chances: &chances{opponent, you}}, nil
 	}
-	return &question{pos, "double", doubleChoices(a)}, nil
+	return &question{Position: pos, Kind: "double", Choices: doubleChoices(a), Chances: &chances{you, opponent}}, nil
 }
 
 // checkerChoices returns the top 3 moves plus the costliest played move outside them,
@@ -66,7 +80,10 @@ func checkerChoices(pos *domain.Position, a *domain.PositionAnalysis) ([]choice,
 	all := make([]choice, len(moves))
 	for i, m := range moves {
 		cost := moveCost(moves[0], m)
-		all[i] = choice{Label: m.Move, Cost: cost, Correct: cost < closeCost}
+		all[i] = choice{Label: m.Move, Cost: cost, Correct: cost < closeCost, Equity: m.Equity, Chances: &chances{
+			You:      [3]float64{m.PlayerWinChance, m.PlayerGammonChance, m.PlayerBackgammonChance},
+			Opponent: [3]float64{m.OpponentWinChance, m.OpponentGammonChance, m.OpponentBackgammonChance},
+		}}
 	}
 	for _, notation := range played {
 		// PlayedCandidate returns a pointer into moves, so its position gives the index.
@@ -121,14 +138,14 @@ func doubleChoices(a *domain.PositionAnalysis) []choice {
 		}
 	}
 	return []choice{
-		{"No double", holdCost, holdCost < closeCost && !tooGood, held && !tooGood},
-		{"Double, take", takeCost, takeCost < closeCost, doubledTaken},
-		{"Double, pass", passCost, passCost < closeCost, doubledPassed},
-		{"Too good to double", holdCost, holdCost < closeCost && tooGood, held && tooGood},
+		{Label: "No double", Cost: holdCost, Correct: holdCost < closeCost && !tooGood, Played: held && !tooGood, Equity: noDouble},
+		{Label: "Double, take", Cost: takeCost, Correct: takeCost < closeCost, Played: doubledTaken, Equity: take},
+		{Label: "Double, pass", Cost: passCost, Correct: passCost < closeCost, Played: doubledPassed, Equity: pass},
+		{Label: "Too good to double", Cost: holdCost, Correct: holdCost < closeCost && tooGood, Played: held && tooGood, Equity: noDouble},
 	}
 }
 
-// takeChoices scores the response to a double. The equities are the doubler's.
+// takeChoices scores the response to a double. The stored equities are the doubler's.
 func takeChoices(a *domain.PositionAnalysis) []choice {
 	c := a.DoublingCubeAnalysis
 	take, pass := c.CubefulDoubleTakeEquity, c.CubefulDoublePassEquity
@@ -145,8 +162,8 @@ func takeChoices(a *domain.PositionAnalysis) []choice {
 		}
 	}
 	return []choice{
-		{"Take", takeCost, takeCost < closeCost, took},
-		{"Pass", passCost, passCost < closeCost, passed},
+		{Label: "Take", Cost: takeCost, Correct: takeCost < closeCost, Played: took, Equity: -take},
+		{Label: "Pass", Cost: passCost, Correct: passCost < closeCost, Played: passed, Equity: -pass},
 	}
 }
 

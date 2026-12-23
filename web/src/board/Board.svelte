@@ -7,12 +7,10 @@
         drawDice,
         drawDoublingCube,
         drawFrame,
-        drawMoveArrows,
         drawStaticScene,
-        setBoardMarks,
         setPageInk
     } from './blunderdb/boardScene.js';
-    import { marksForBoard } from './blunderdb/themes.js';
+    import { drawArrows } from './arrows.js';
     import { moveSteps } from './moves.js';
     import { BOARD_COLORS } from './palette.js';
 
@@ -40,7 +38,6 @@
     $effect(() => {
         const cfg = applyPalette(defaultBoardConfig(), BOARD_COLORS);
         cfg.widthFactor = BOARD_SHARE;
-        setBoardMarks(marksForBoard(theme.marks, BOARD_COLORS));
         setPageInk(theme.ui['--color-text']);
 
         const geometry = boardMetrics(WIDTH, HEIGHT, cfg.widthFactor);
@@ -49,7 +46,7 @@
         drawDoublingCube(two, geometry, cfg, shown, offered);
         drawCheckers(two, geometry, cfg, shown);
         if (shown.decision_type === 0) drawDice(two, geometry, cfg, shown);
-        if (move) drawMoveArrows(two, geometry, cfg, shown, moveSteps(move));
+        if (move) drawArrows(two, geometry, cfg, shown, moveSteps(move));
         drawFrame(two, geometry, cfg);
         two.update();
 

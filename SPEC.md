@@ -20,6 +20,11 @@ Why a website: it is free and never expires. A native app installed with a free 
 
 ### Start
 - One button per collection with its position count, plus "All" when there are several.
+- Then a filter (All, Double, Take, Checker) and a choice between Quiz and Browse.
+
+### Browse
+- Positions in collection order, with Prev, Next and Random.
+- Answering works as in the quiz. "Show answer" reveals without guessing. Nothing is scored.
 
 ### Question
 - blunderDB's board with its own colours, and the score and pip counts as text above and below it (unreadable inside the drawing at phone size). The player to decide is at the bottom.
@@ -37,21 +42,40 @@ Why a website: it is free and never expires. A native app installed with a free 
 - "No double" and "Too good" are the same action, so they cost the same. Only the one that fits can be correct: "Too good" when not doubling is worth more than a pass, "No double" otherwise.
 - The cost of a double/take or double/pass answer adds the doubler's error and the responder's error.
 - After answering: correct or wrong, the cost of every choice, and a mark on what was played. Tapping a choice shows its arrows.
+- Then the position's blunderDB comments, oldest first, the equity of each action, and win, gammon and backgammon percentages for both players. For a checker play they follow the tapped move.
 
 ### Session
 - Random order. A missed position returns at the end until answered correctly.
 - The final score counts first attempts only. Nothing is saved.
 
+## Next: saved history and phone notes (scoped, not built)
+
+### History
+- Stored on each device, so everyone using the link has their own. No server, no login.
+- Stats only: accuracy per collection and per question type. It does not change which positions come up.
+- Records the first answer to each position in a quiz session. Browsing is not counted.
+
+### Phone notes
+- Writing a note adds it below the existing comment, which stays untouched.
+- "Share notes" sends one file from the phone (AirDrop or iCloud Drive).
+- A command on the computer adds each note to the `.db` as a new comment. Running it twice adds nothing twice.
+- The command backs up the `.db` first and needs blunderDB closed. It is the only thing that writes to the `.db`, and it may upgrade the file's schema.
+- Notes become public at the next publish, like other comments.
+
+### To check first
+- A position key that survives a rebuilt `.db`, for both history and notes. The current id does not.
+
 ## Export
 - Works on a temporary copy. The `.db` is never modified.
 - Skips positions with no analysis or fewer than 2 choices, and lists them.
-- The quiz file holds positions, moves and collection names. No player names.
+- The quiz file holds positions, moves, collection names and comments. The export adds no player names, but whatever a comment says is published.
+- The stored analysis of a take/pass position is the doubler's, so the export swaps the percentages and negates the equities.
 - "Played" is whatever blunderDB recorded, including moves by the opponent. Put only your own decisions in collections.
 
 ## Decisions
 1. **The export runs on the computer, using blunderDB's own Go code.** The analyses are in a versioned binary format with its own compression dictionary. Decoding it on the phone would mean maintaining a second decoder.
 2. **All scoring happens in the export.** The app only displays costs and verdicts, so the rules live and are tested in one place.
-3. **The board code is copied unchanged from blunderDB** (MIT) into `web/src/board/blunderdb/`. To update it, copy the files again.
+3. **The board code is copied unchanged from blunderDB** (MIT) into `web/src/board/blunderdb/`. To update it, copy the files again. Move arrows are our own (`web/src/board/arrows.js`), thinner than blunderDB's.
 4. **The built site is committed in `docs/`**, which GitHub Pages serves directly. Updating the quiz needs no web build.
 
 ## Acceptance criteria

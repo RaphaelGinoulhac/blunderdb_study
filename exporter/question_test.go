@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/kevung/blunderdb/pkg/blunderdb/database"
@@ -150,6 +151,22 @@ func TestTakeQuestion(t *testing.T) {
 	if !pass.Correct || pass.Cost != 0 {
 		t.Errorf("pass = %+v, want correct", pass)
 	}
+	if take.Equity != -1.1 {
+		t.Errorf("take equity = %v, want the doubled player's -1.1", take.Equity)
+	}
+}
+
+func TestTakeChancesAreSeenFromTheDoubledPlayer(t *testing.T) {
+	a := cubeAnalysis(0.7, 1.1, 1, "Take")
+	a.DoublingCubeAnalysis.PlayerWinChances = 75
+	a.DoublingCubeAnalysis.OpponentWinChances = 25
+	q, err := newQuestion(cubePosition(1, domain.None), a)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if q.Chances.You[0] != 25 || q.Chances.Opponent[0] != 75 {
+		t.Errorf("chances = %+v, want you 25, opponent 75", q.Chances)
+	}
 }
 
 func TestExportLeavesTheSourceUntouched(t *testing.T) {
@@ -164,8 +181,9 @@ func TestExportLeavesTheSourceUntouched(t *testing.T) {
 	if checksum(t, src) != before {
 		t.Error("the source database changed")
 	}
-	if _, err := os.Stat(out); err != nil {
-		t.Error(err)
+	quiz, err := os.ReadFile(out)
+	if err != nil || !strings.Contains(string(quiz), `"comment":"a note\n\na later note"`) {
+		t.Errorf("quiz = %s (%v), want the comment", quiz, err)
 	}
 	if err := run(src, out, []string{"Nope"}); err == nil {
 		t.Error("an unknown collection should be an error")
@@ -193,6 +211,11 @@ func createLibrary(t *testing.T, path string) {
 	}
 	if err := db.AddPositionToCollection(collectionID, posID); err != nil {
 		t.Fatal(err)
+	}
+	for _, note := range []string{"a note", "a later note"} {
+		if err := db.AddComment(posID, note); err != nil {
+			t.Fatal(err)
+		}
 	}
 }
 
