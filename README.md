@@ -12,6 +12,12 @@ It exports those blunderDB collections, asks for confirmation, then pushes. The 
 
 To list the collections in a file: `cd exporter && go run . --db ~/path/to/my.db`
 
+## Open the quiz
+
+https://raphaelginoulhac.github.io/blunderdb_study/
+
+On the iPhone: Share > Add to Home Screen.
+
 ## First-time setup
 
 1. Create an empty public repo on your personal GitHub account.
