@@ -27,7 +27,9 @@ Why a website: it is free and never expires. A native app installed with a free 
 - Answering works as in the quiz. "Show answer" reveals without guessing. Nothing is scored.
 
 ### Question
-- blunderDB's board with its own colours, and the score and pip counts as text above and below it (unreadable inside the drawing at phone size). The player to decide is at the bottom.
+- blunderDB's board with its own colours, and the score and pip counts as text above and below it (unreadable inside the drawing at phone size).
+- The player to decide sits at the bottom and is named: "You" or "Opponent". The prompt follows: "Your move" or "Opponent's move", "Your cube decision" or "Opponent's cube decision", "You are doubled" or "You doubled: opponent answers".
+- The dice are drawn large under the prompt, not inside the board. The player to decide is at the bottom.
 - First tap selects a choice (a checker move is previewed with arrows). Second tap on it confirms.
 
 ### Choices
@@ -42,7 +44,7 @@ Why a website: it is free and never expires. A native app installed with a free 
 - "No double" and "Too good" are the same action, so they cost the same. Only the one that fits can be correct: "Too good" when not doubling is worth more than a pass, "No double" otherwise.
 - The cost of a double/take or double/pass answer adds the doubler's error and the responder's error.
 - After answering: correct or wrong, the cost of every choice, and a mark on what was played. Tapping a choice shows its arrows.
-- Then the position's blunderDB comments, oldest first, the equity of each action, and win, gammon and backgammon percentages for both players. For a checker play they follow the tapped move.
+- Then the position's blunderDB comments, oldest first, the equity of each action, and win, gammon and backgammon percentages for both players. For a checker play, the best play and its absolute equity come first, then the percentages of the tapped move. All numbers are the deciding player's, who sits at the bottom.
 
 ### Session
 - Random order. A missed position returns at the end until answered correctly.

@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/kevung/blunderdb/pkg/blunderdb/database"
 	"github.com/kevung/blunderdb/pkg/blunderdb/domain"
 	"github.com/kevung/blunderdb/pkg/blunderdb/engine"
 )
@@ -23,7 +24,8 @@ var (
 
 type question struct {
 	Position domain.Position `json:"position"`
-	Kind     string          `json:"kind"` // "checker", "double" or "take"
+	Kind     string          `json:"kind"`    // "checker", "double" or "take"
+	Decider  string          `json:"decider"` // "you" or "opponent": whose decision this is
 	Choices  []choice        `json:"choices"`
 	Chances  *chances        `json:"chances,omitempty"` // cube questions; checker moves carry their own
 	Comment  string          `json:"comment,omitempty"`
@@ -182,3 +184,28 @@ func playedCubeActions(a *domain.PositionAnalysis) []string {
 }
 
 func round3(x float64) float64 { return math.Round(x*1000) / 1000 }
+
+// deciderFor says whose decision a position is, from the players of its moves (player 1 is you).
+func deciderFor(players []int32) string {
+	for _, p := range players {
+		if p == 1 {
+			return "you"
+		}
+	}
+	if len(players) > 0 {
+		return "opponent"
+	}
+	return "you"
+}
+
+// loadDeciders maps each position to the players of the moves recorded on it.
+func loadDeciders(db *database.Database) (map[int64][]int32, error) {
+	players := map[int64][]int32{}
+	err := db.EachLibraryMove(func(_ *database.Match, _ int32, mv *database.Move) error {
+		if mv.PositionID != 0 {
+			players[mv.PositionID] = append(players[mv.PositionID], mv.Player)
+		}
+		return nil
+	})
+	return players, err
+}

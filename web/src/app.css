@@ -178,3 +178,8 @@ button {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
+
+.dice-row {
+    display: flex;
+    justify-content: center;
+}

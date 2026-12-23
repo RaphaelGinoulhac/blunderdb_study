@@ -4,7 +4,6 @@
     import { applyPalette, defaultBoardConfig } from './blunderdb/boardConfig.js';
     import {
         drawCheckers,
-        drawDice,
         drawDoublingCube,
         drawFrame,
         drawStaticScene,
@@ -14,8 +13,11 @@
     import { moveSteps } from './moves.js';
     import { BOARD_COLORS } from './palette.js';
 
-    /** `move` is drawn as arrows. `offered` puts the cube on the board, as after a double. */
-    let { position, theme, move = '', offered = false } = $props();
+    /**
+     * `move` is drawn as arrows. `offered` puts the cube on the board, as after a double.
+     * `decider` names the bottom player, the one to move: "you" or "opponent".
+     */
+    let { position, theme, move = '', offered = false, decider = 'you' } = $props();
 
     // Drawn at a fixed size and scaled by CSS.
     const WIDTH = 520;
@@ -45,7 +47,6 @@
         drawStaticScene(two, geometry, cfg, false);
         drawDoublingCube(two, geometry, cfg, shown, offered);
         drawCheckers(two, geometry, cfg, shown);
-        if (shown.decision_type === 0) drawDice(two, geometry, cfg, shown);
         if (move) drawArrows(two, geometry, cfg, shown, moveSteps(move));
         drawFrame(two, geometry, cfg);
         two.update();
@@ -67,9 +68,9 @@
 {/snippet}
 
 <div>
-    {@render player('Opponent', 1, pips.pipCount2)}
+    {@render player(decider === 'you' ? 'Opponent' : 'You', 1, pips.pipCount2)}
     <div class="board" bind:this={container}></div>
-    {@render player('You', 0, pips.pipCount1)}
+    {@render player(decider === 'you' ? 'You' : 'Opponent', 0, pips.pipCount1)}
 </div>
 
 <style>

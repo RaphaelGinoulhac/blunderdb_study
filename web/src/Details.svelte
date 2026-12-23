@@ -1,11 +1,18 @@
 <script>
-    /** Equity and winning chances behind the answer. `choice` is the one shown on the board. */
-    let { question, choice } = $props();
+    /**
+     * Equity and winning chances behind the answer. `choice` is the one shown on the board.
+     * All numbers are the deciding player's, who sits at the bottom: `chances.you` is theirs.
+     */
+    let { question, choice, decider = 'you' } = $props();
 
     const chances = $derived(question.chances ?? choice.chances);
+    const me = $derived(decider === 'you' ? 'You' : 'Opponent');
+    const other = $derived(decider === 'you' ? 'Opponent' : 'You');
 
+    // The best play is the one costing nothing, even when another move is shown on the board.
+    const bestPlay = $derived(question.choices.find((c) => c.correct && c.cost === 0) ?? choice);
     // "No double" and "Too good" are the same action, so they share one equity.
-    const equities = $derived(question.kind === 'checker' ? [choice] : question.choices.slice(0, 3));
+    const equities = $derived(question.kind === 'checker' ? [bestPlay] : question.choices.slice(0, 3));
 
     function signed(equity) {
         return `${equity > 0 ? '+' : ''}${equity.toFixed(3).replace('-', '−')}`;
@@ -16,7 +23,7 @@
     {#if equities[0].equity !== undefined}
         <dl>
             {#each equities as { label, equity }}
-                <dt>{label}</dt>
+                <dt>{question.kind === 'checker' ? `Best play ${label}` : label}</dt>
                 <dd>{signed(equity)}</dd>
             {/each}
         </dl>
@@ -28,7 +35,7 @@
                 <tr><th></th><th>Win</th><th>Gammon</th><th>Backg.</th></tr>
             </thead>
             <tbody>
-                {#each [['You', chances.you], ['Opponent', chances.opponent]] as [name, values]}
+                {#each [[me, chances.you], [other, chances.opponent]] as [name, values]}
                     <tr>
                         <th>{name}</th>
                         {#each values as value}

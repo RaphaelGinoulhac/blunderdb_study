@@ -1,15 +1,17 @@
 <script>
     import Board from './board/Board.svelte';
     import Details from './Details.svelte';
+    import Dice from './Dice.svelte';
     import { shuffled } from './lib/session.js';
 
     /** A quiz passes `onnext`. Browsing leaves it out and may reveal the answer without guessing. */
     let { question, theme, onnext = null } = $props();
 
+    // Prompt per question kind and decider ("you" or "opponent").
     const PROMPTS = {
-        checker: 'Your move',
-        double: 'Your cube decision',
-        take: 'You are doubled'
+        checker: { you: 'Your move', opponent: "Opponent's move" },
+        double: { you: 'Your cube decision', opponent: "Opponent's cube decision" },
+        take: { you: 'You are doubled', opponent: 'You doubled: opponent answers' }
     };
 
     // The parent remounts this component for each question, so the order is drawn once.
@@ -43,7 +45,7 @@
     }
 </script>
 
-<Board position={question.position} {theme} move={arrows} offered={question.kind === 'take'} />
+<Board position={question.position} {theme} move={arrows} offered={question.kind === 'take'} decider={question.decider} />
 
 <div class="status">
     <p class="prompt" class:right={chosen?.correct} class:wrong={chosen && !chosen.correct} role="status">
@@ -52,13 +54,17 @@
         {:else if revealed}
             Answer
         {:else}
-            {selected ? 'Tap again to confirm' : PROMPTS[question.kind]}
+            {selected ? 'Tap again to confirm' : PROMPTS[question.kind][question.decider]}
         {/if}
     </p>
     {#if !revealed && !onnext}
         <button class="link" onclick={reveal}>Show answer</button>
     {/if}
 </div>
+
+{#if question.kind === 'checker'}
+    <div class="dice-row"><Dice dice={question.position.dice} /></div>
+{/if}
 
 <div class="list">
     {#each choices as choice}
@@ -79,7 +85,7 @@
     {#if question.comment}
         <p class="comment">{question.comment}</p>
     {/if}
-    <Details {question} choice={selected ?? choices[0]} />
+    <Details {question} choice={selected ?? choices[0]} decider={question.decider} />
 {/if}
 
 {#if chosen && onnext}

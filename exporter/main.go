@@ -143,6 +143,10 @@ func selectCollections(db *database.Database, names []string) ([]database.Collec
 }
 
 func buildQuiz(db *database.Database, collections []database.Collection) (*quizFile, error) {
+	players, err := loadDeciders(db)
+	if err != nil {
+		return nil, err
+	}
 	quiz := &quizFile{Questions: map[int64]*question{}}
 	for _, c := range collections {
 		positions, err := db.GetCollectionPositions(c.ID)
@@ -151,7 +155,7 @@ func buildQuiz(db *database.Database, collections []database.Collection) (*quizF
 		}
 		ids := []int64{}
 		for _, pos := range positions {
-			q, err := loadQuestion(db, pos)
+			q, err := loadQuestion(db, pos, players)
 			if err != nil {
 				fmt.Printf("  skipped position %d in %q: %v\n", pos.ID, c.Name, err)
 				continue
@@ -167,7 +171,7 @@ func buildQuiz(db *database.Database, collections []database.Collection) (*quizF
 	return quiz, nil
 }
 
-func loadQuestion(db *database.Database, pos database.Position) (*question, error) {
+func loadQuestion(db *database.Database, pos database.Position, players map[int64][]int32) (*question, error) {
 	analysis, err := db.LoadAnalysis(pos.ID)
 	if errors.Is(err, sql.ErrNoRows) || (err == nil && analysis == nil) {
 		return nil, errNoAnalysis
@@ -179,6 +183,7 @@ func loadQuestion(db *database.Database, pos database.Position) (*question, erro
 	if err != nil {
 		return nil, err
 	}
+	q.Decider = deciderFor(players[pos.ID])
 	q.Comment, err = loadComments(db, pos.ID)
 	return q, err
 }

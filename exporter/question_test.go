@@ -227,3 +227,9 @@ func checksum(t *testing.T, path string) [32]byte {
 	}
 	return sha256.Sum256(data)
 }
+
+func TestDecider(t *testing.T) {
+	if deciderFor([]int32{1, 1}) != "you" || deciderFor([]int32{-1}) != "opponent" || deciderFor(nil) != "you" {
+		t.Error("deciderFor")
+	}
+}
