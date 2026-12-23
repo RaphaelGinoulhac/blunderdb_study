@@ -2,6 +2,7 @@ package main
 
 import (
 	"crypto/sha256"
+	"encoding/json"
 	"errors"
 	"os"
 	"path/filepath"
@@ -175,7 +176,7 @@ func TestExportLeavesTheSourceUntouched(t *testing.T) {
 	createLibrary(t, src)
 	before := checksum(t, src)
 
-	if err := run(src, out, []string{"Blunders"}); err != nil {
+	if err := run(src, out, []string{"Blunders"}, nil); err != nil {
 		t.Fatal(err)
 	}
 	if checksum(t, src) != before {
@@ -185,7 +186,7 @@ func TestExportLeavesTheSourceUntouched(t *testing.T) {
 	if err != nil || !strings.Contains(string(quiz), `"comment":"a note\n\na later note"`) {
 		t.Errorf("quiz = %s (%v), want the comment", quiz, err)
 	}
-	if err := run(src, out, []string{"Nope"}); err == nil {
+	if err := run(src, out, []string{"Nope"}, nil); err == nil {
 		t.Error("an unknown collection should be an error")
 	}
 }
@@ -231,5 +232,30 @@ func checksum(t *testing.T, path string) [32]byte {
 func TestDecider(t *testing.T) {
 	if deciderFor([]int32{1, 1}) != "you" || deciderFor([]int32{-1}) != "opponent" || deciderFor(nil) != "you" {
 		t.Error("deciderFor")
+	}
+}
+
+func TestFriendDatabaseIsOneMoreCollection(t *testing.T) {
+	dir := t.TempDir()
+	mine, friend, out := filepath.Join(dir, "mine.db"), filepath.Join(dir, "Alex.db"), filepath.Join(dir, "quiz.json")
+	createLibrary(t, mine)
+	createLibrary(t, friend) // same position id as in mine
+
+	if err := run(mine, out, []string{"Blunders"}, []string{friend}); err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var quiz quizFile
+	if err := json.Unmarshal(data, &quiz); err != nil {
+		t.Fatal(err)
+	}
+	if len(quiz.Questions) != 2 || len(quiz.Collections) != 2 || quiz.Collections[1].Name != "Alex" {
+		t.Fatalf("quiz = %s", data)
+	}
+	if quiz.Collections[0].QuestionIDs[0] == quiz.Collections[1].QuestionIDs[0] {
+		t.Error("the two databases share a question id")
 	}
 }

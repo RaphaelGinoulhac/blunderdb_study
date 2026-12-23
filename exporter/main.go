@@ -16,6 +16,9 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/database"
 )
 
+// idSpace keeps position ids from different databases apart: friend number n starts at n*idSpace.
+const idSpace = 1_000_000_000
+
 type quizFile struct {
 	Collections []quizCollection    `json:"collections"`
 	Questions   map[int64]*question `json:"questions"`
@@ -33,11 +36,12 @@ func (n *nameList) Set(s string) error { *n = append(*n, s); return nil }
 
 func main() {
 	log.SetFlags(0)
-	var names nameList
+	var names, friends nameList
 	dbPath := flag.String("db", "", "blunderDB file (.db)")
 	out := flag.String("out", "quiz.json", "quiz file to write")
 	exportDB := flag.String("export-db", "", "write the collections to a new blunderDB file instead")
 	flag.Var(&names, "collection", "collection to export (repeat for several)")
+	flag.Var(&friends, "friend", "another player's .db, shown as one collection named after the file (repeat for several)")
 	flag.Parse()
 
 	if *exportDB != "" {
@@ -46,12 +50,12 @@ func main() {
 		}
 		return
 	}
-	if err := run(*dbPath, *out, names); err != nil {
+	if err := run(*dbPath, *out, names, friends); err != nil {
 		log.Fatal("Error: ", err)
 	}
 }
 
-func run(dbPath, out string, names []string) error {
+func run(dbPath, out string, names, friends []string) error {
 	if dbPath == "" {
 		return errors.New("--db is required")
 	}
@@ -65,9 +69,16 @@ func run(dbPath, out string, names []string) error {
 	if err != nil {
 		return err
 	}
-	quiz, err := buildQuiz(db, collections)
-	if err != nil {
-		return err
+	quiz := &quizFile{Questions: map[int64]*question{}}
+	for _, c := range collections {
+		if err := addCollection(quiz, db, c.Name, []database.Collection{c}, 0); err != nil {
+			return err
+		}
+	}
+	for i, path := range friends {
+		if err := addFriend(quiz, path, int64(i+1)*idSpace); err != nil {
+			return fmt.Errorf("%s: %w", path, err)
+		}
 	}
 	if len(quiz.Questions) == 0 {
 		return errors.New("no usable position in these collections, nothing written")
@@ -142,33 +153,67 @@ func selectCollections(db *database.Database, names []string) ([]database.Collec
 	return selected, nil
 }
 
-func buildQuiz(db *database.Database, collections []database.Collection) (*quizFile, error) {
+// addFriend adds every collection of another player's database as one collection, named after
+// the file. Like in the main database, player 1 is taken to be the owner of the file.
+func addFriend(quiz *quizFile, path string, idOffset int64) error {
+	label := strings.TrimSuffix(filepath.Base(path), filepath.Ext(path))
+	for _, c := range quiz.Collections {
+		if c.Name == label {
+			return fmt.Errorf("there is already a collection called %q, rename the file", label)
+		}
+	}
+	db, cleanup, err := openCopy(path)
+	if err != nil {
+		return err
+	}
+	defer cleanup()
+
+	collections, err := db.GetAllCollections()
+	if err != nil {
+		return err
+	}
+	if len(collections) == 0 {
+		return errors.New("it has no collection, run ./make-blunders.sh on it first")
+	}
+	for _, c := range collections {
+		fmt.Printf("%s: taking their collection %q\n", label, c.Name)
+	}
+	return addCollection(quiz, db, label, collections, idOffset)
+}
+
+// addCollection adds one quiz collection made of the positions of the given blunderDB collections.
+func addCollection(quiz *quizFile, db *database.Database, label string, collections []database.Collection, idOffset int64) error {
 	players, err := loadDeciders(db)
 	if err != nil {
-		return nil, err
+		return err
 	}
-	quiz := &quizFile{Questions: map[int64]*question{}}
+	seen := map[int64]bool{}
+	ids := []int64{}
 	for _, c := range collections {
 		positions, err := db.GetCollectionPositions(c.ID)
 		if err != nil {
-			return nil, fmt.Errorf("reading %q: %w", c.Name, err)
+			return fmt.Errorf("reading %q: %w", c.Name, err)
 		}
-		ids := []int64{}
 		for _, pos := range positions {
-			q, err := loadQuestion(db, pos, players)
-			if err != nil {
-				fmt.Printf("  skipped position %d in %q: %v\n", pos.ID, c.Name, err)
+			if seen[pos.ID] {
 				continue
 			}
-			quiz.Questions[pos.ID] = q
-			ids = append(ids, pos.ID)
-		}
-		fmt.Printf("%s: %d of %d positions\n", c.Name, len(ids), len(positions))
-		if len(ids) > 0 {
-			quiz.Collections = append(quiz.Collections, quizCollection{Name: c.Name, QuestionIDs: ids})
+			seen[pos.ID] = true
+			q, err := loadQuestion(db, pos, players)
+			if err != nil {
+				fmt.Printf("  skipped position %d in %q: %v\n", pos.ID, label, err)
+				continue
+			}
+			id := idOffset + pos.ID
+			quiz.Questions[id] = q
+			ids = append(ids, id)
 		}
 	}
-	return quiz, nil
+	fmt.Printf("%s: %d of %d positions\n", label, len(ids), len(seen))
+	if len(ids) > 0 {
+		quiz.Collections = append(quiz.Collections, quizCollection{Name: label, QuestionIDs: ids})
+	}
+	return nil
 }
 
 func loadQuestion(db *database.Database, pos database.Position, players map[int64][]int32) (*question, error) {

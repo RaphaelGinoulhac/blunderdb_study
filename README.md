@@ -22,6 +22,14 @@ The quiz also shows "All", every position of the three collections together.
 
 The `.db` files are not in git.
 
+## Add a friend's positions
+
+1. Save their file as `friends/<name>.db`. It appears as one collection called `<name>`.
+2. It takes the positions of all their collections. If they have none, create one first: `./make-blunders.sh "friends/<name>.db"`.
+3. Run `./publish.sh`.
+
+This assumes your friend is player 1 in their file, which drives the "You" / "Opponent" labels and the blunders rule. Their positions and comments become public, so ask them first.
+
 ## Update the quiz
 
 ```bash

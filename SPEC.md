@@ -68,6 +68,7 @@ Why a website: it is free and never expires. A native app installed with a free 
 - A position key that survives a rebuilt `.db`, for both history and notes. The current id does not.
 
 ## Export
+- Each file in `friends/` adds one collection named after it, holding the positions of all its collections. "All" includes them.
 - Works on a temporary copy. The `.db` is never modified.
 - Skips positions with no analysis or fewer than 2 choices, and lists them.
 - The quiz file holds positions, moves, collection names and comments. The export adds no player names, but whatever a comment says is published.
