@@ -21,10 +21,11 @@ Why a website: it is free and never expires. A native app installed with a free 
 ### Start
 - One button per collection with its position count, plus "All" and "Flagged" (the positions flagged on this device).
 - Then a filter (All, Double, Take, Checker) and a choice between Quiz and Browse.
+- Each collection and each filter shows the share of positions done, and the share answered correctly among those. Only the latest answer to a position counts, from a quiz or from browsing.
 
 ### Browse
 - Positions in collection order, with Prev, Next and Random.
-- Answering works as in the quiz. "Show answer" reveals without guessing. Nothing is scored.
+- Answering works as in the quiz. "Show answer" reveals without guessing.
 
 ### Question
 - blunderDB's board with its own colours, and the score and pip counts as text above and below it (unreadable inside the drawing at phone size).
@@ -52,14 +53,8 @@ Why a website: it is free and never expires. A native app installed with a free 
 - Random order. A missed position returns at the end until answered correctly.
 - The final score counts first attempts only. The score is not saved.
 
-## Next: saved history and phone notes (scoped, not built)
+## Next: phone notes (scoped, not built)
 
-### History
-- Stored on each device, so everyone using the link has their own. No server, no login.
-- Stats only: accuracy per collection and per question type. It does not change which positions come up.
-- Records the first answer to each position in a quiz session. Browsing is not counted.
-
-### Phone notes
 - Writing a note adds it below the existing comment, which stays untouched.
 - "Share notes" sends one file from the phone (AirDrop or iCloud Drive).
 - A command on the computer adds each note to the `.db` as a new comment. Running it twice adds nothing twice.

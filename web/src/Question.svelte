@@ -2,7 +2,7 @@
     import Board from './board/Board.svelte';
     import Details from './Details.svelte';
     import Dice from './Dice.svelte';
-    import { done, flagged, markDone, toggleFlag } from './lib/saved.js';
+    import { answers, flagged, saveAnswer, toggleFlag } from './lib/saved.js';
     import { shuffled } from './lib/session.js';
 
     /** A quiz passes `onnext`. Browsing leaves it out and may reveal the answer without guessing. */
@@ -23,7 +23,7 @@
     function tap(choice) {
         if (!revealed && selected === choice) {
             chosen = choice;
-            markDone(id);
+            saveAnswer(id, choice.correct);
             reveal();
             return;
         }
@@ -50,7 +50,7 @@
 
 <div class="pills">
     {#if question.decider === 'opponent'}<span class="pill">Opponent's decision</span>{/if}
-    {#if done.has(id)}<span class="pill done">✓ Done</span>{/if}
+    {#if answers.has(id)}<span class="pill done">✓ Done</span>{/if}
     <button class="flag" aria-pressed={flagged.has(id)} onclick={() => toggleFlag(id)}>
         {flagged.has(id) ? '⚑ Flagged' : '⚐ Flag'}
     </button>

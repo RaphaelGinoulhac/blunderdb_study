@@ -9,7 +9,6 @@ The goal is to build pattern recognition through deliberate reasoning. Memorizin
    - Type: All, Double, Take, Checker (exists today).
    - Done: all or not done.
    - Size of the blunder: any, or above a cost. 141 of the 953 cost at least 0.200.
-3. **No repeat of misses in the same session.** A missed position currently comes back until it is right, which rewards memorizing. Offer to flag it instead.
 
 ## Where to do what
 
@@ -40,7 +39,7 @@ Flags and "Done" ticks stay on the phone. For now, open "Flagged" on the phone w
 ## Later, or maybe never
 
 - **Spaced repetition** (blunderDB uses the FSRS algorithm) and **sending results to blunderDB's Anki decks**: they train recall of exact positions.
-- **Accuracy history**, scoped in [SPEC.md](SPEC.md): once positions repeat, it mostly measures memory.
+- **Accuracy over time**: the app shows the share of correct latest answers. A history would mostly measure memory once positions repeat.
 - **Themes and game phases**: classify in blunderDB. A theme can reach the app as a collection.
 - **Resulting board**: preview the position after a move instead of arrows.
 - **Board colours** and **landscape layout**.

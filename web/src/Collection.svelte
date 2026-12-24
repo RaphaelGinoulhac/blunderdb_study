@@ -1,5 +1,6 @@
 <script>
     import { FILTERS, filterByKind } from './lib/filters.js';
+    import ProgressLabel from './ProgressLabel.svelte';
 
     let { collection, questions, onquiz, onbrowse, onback } = $props();
 
@@ -15,9 +16,9 @@
 
     <div class="list">
         {#each FILTERS as filter}
-            {@const count = filterByKind(collection.questionIds, questions, filter.kind).length}
-            <button class:selected={kind === filter.kind} aria-pressed={kind === filter.kind} disabled={count === 0} onclick={() => (kind = filter.kind)}>
-                <span>{filter.label}</span><span class="muted">{count}</span>
+            {@const filterIds = filterByKind(collection.questionIds, questions, filter.kind)}
+            <button class:selected={kind === filter.kind} aria-pressed={kind === filter.kind} disabled={filterIds.length === 0} onclick={() => (kind = filter.kind)}>
+                <ProgressLabel name={filter.label} ids={filterIds} />
             </button>
         {/each}
     </div>

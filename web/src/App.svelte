@@ -4,6 +4,7 @@
     import { answer, startSession } from './lib/session.js';
     import Browse from './Browse.svelte';
     import Collection from './Collection.svelte';
+    import ProgressLabel from './ProgressLabel.svelte';
     import Question from './Question.svelte';
 
     let quiz = $state.raw(null);
@@ -64,7 +65,7 @@
         <div class="list">
             {#each collections as item}
                 <button onclick={() => (collectionName = item.name)}>
-                    <span>{item.name}</span><span class="muted">{item.questionIds.length}</span>
+                    <ProgressLabel name={item.name} ids={item.questionIds} />
                 </button>
             {/each}
         </div>
