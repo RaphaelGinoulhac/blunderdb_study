@@ -259,3 +259,30 @@ func TestFriendDatabaseIsOneMoreCollection(t *testing.T) {
 		t.Error("the two databases share a question id")
 	}
 }
+
+func TestOpponentOnRollIsMirroredToTheBottom(t *testing.T) {
+	normal := openingPosition(3, 1)
+	normal.Score = [2]int{3, 7}
+	normal.Board.Points[24].Checkers = 1 // no longer symmetrical
+	mirrored := normal.Mirror()
+
+	q, err := newQuestion(mirrored, movesOf(opening31...))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if q.Position != normal {
+		t.Errorf("position = %+v, want %+v", q.Position, normal)
+	}
+}
+
+func TestPositionKeyDependsOnContentOnly(t *testing.T) {
+	pos := openingPosition(3, 1)
+	rebuilt := pos
+	rebuilt.ID, rebuilt.Flagged = 42, true
+	if positionKey(pos) != positionKey(rebuilt) {
+		t.Error("the key changed with the database id or the flag")
+	}
+	if positionKey(pos) == positionKey(openingPosition(6, 1)) {
+		t.Error("two different rolls share a key")
+	}
+}

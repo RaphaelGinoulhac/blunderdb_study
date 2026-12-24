@@ -22,6 +22,6 @@
         {/each}
     </div>
 
-    <button class="primary" onclick={() => onquiz(ids)}>Quiz</button>
-    <button class="secondary" onclick={() => onbrowse(ids)}>Browse in order</button>
+    <button class="primary" disabled={ids.length === 0} onclick={() => onquiz(ids)}>Quiz</button>
+    <button class="secondary" disabled={ids.length === 0} onclick={() => onbrowse(ids)}>Browse in order</button>
 </main>

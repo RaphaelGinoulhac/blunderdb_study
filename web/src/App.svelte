@@ -1,5 +1,6 @@
 <script>
     import { applyThemeTokens } from './board/blunderdb/themes.js';
+    import { flagged } from './lib/saved.js';
     import { answer, startSession } from './lib/session.js';
     import Browse from './Browse.svelte';
     import Collection from './Collection.svelte';
@@ -7,13 +8,14 @@
 
     let quiz = $state.raw(null);
     let error = $state('');
-    let collection = $state.raw(null); // the one picked on the first screen
+    let collectionName = $state(''); // the one picked on the first screen
     let browsing = $state.raw(null); // question ids
     let session = $state.raw(null);
     let theme = $state.raw(applyThemeTokens('system'));
     let asked = $state(0); // remounts Question, even when the same position comes back
 
-    const allIds = $derived(quiz ? Object.keys(quiz.questions).map(Number) : []);
+    const collections = $derived(quiz ? withAllAndFlagged(quiz) : []);
+    const collection = $derived(collections.find((c) => c.name === collectionName));
     const firstTry = $derived(session ? session.total - session.missed.length : 0);
 
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
@@ -30,6 +32,15 @@
         } catch (e) {
             error = `Could not load the quiz (${e.message}).`;
         }
+    }
+
+    function withAllAndFlagged({ collections, questions }) {
+        const all = [...new Set(collections.flatMap((c) => c.questionIds))];
+        return [
+            ...collections,
+            { name: 'All', questionIds: all },
+            { name: 'Flagged', questionIds: [...flagged].filter((id) => questions[id]) }
+        ];
     }
 
     function next(correct) {
@@ -51,16 +62,11 @@
     <main>
         <h1>Blunders</h1>
         <div class="list">
-            {#each quiz.collections as item}
-                <button onclick={() => (collection = item)}>
+            {#each collections as item}
+                <button onclick={() => (collectionName = item.name)}>
                     <span>{item.name}</span><span class="muted">{item.questionIds.length}</span>
                 </button>
             {/each}
-            {#if quiz.collections.length > 1}
-                <button onclick={() => (collection = { name: 'All', questionIds: allIds })}>
-                    <span>All</span><span class="muted">{allIds.length}</span>
-                </button>
-            {/if}
         </div>
     </main>
 {:else if !session}
@@ -69,7 +75,7 @@
         questions={quiz.questions}
         onquiz={(ids) => (session = startSession(ids))}
         onbrowse={(ids) => (browsing = ids)}
-        onback={() => (collection = null)}
+        onback={() => (collectionName = '')}
     />
 {:else if session.queue.length === 0}
     <main class="centered">
@@ -84,7 +90,7 @@
             <span class="muted">{session.queue.length} left</span>
         </header>
         {#key asked}
-            <Question question={quiz.questions[session.queue[0]]} {theme} onnext={next} />
+            <Question id={session.queue[0]} question={quiz.questions[session.queue[0]]} {theme} onnext={next} />
         {/key}
     </main>
 {/if}

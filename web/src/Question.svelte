@@ -2,17 +2,13 @@
     import Board from './board/Board.svelte';
     import Details from './Details.svelte';
     import Dice from './Dice.svelte';
+    import { done, flagged, markDone, toggleFlag } from './lib/saved.js';
     import { shuffled } from './lib/session.js';
 
     /** A quiz passes `onnext`. Browsing leaves it out and may reveal the answer without guessing. */
-    let { question, theme, onnext = null } = $props();
+    let { id, question, theme, onnext = null } = $props();
 
-    // Prompt per question kind and decider ("you" or "opponent").
-    const PROMPTS = {
-        checker: { you: 'Your move', opponent: "Opponent's move" },
-        double: { you: 'Your cube decision', opponent: "Opponent's cube decision" },
-        take: { you: 'You are doubled', opponent: 'You doubled: opponent answers' }
-    };
+    const PROMPTS = { checker: 'Your move', double: 'Your cube decision', take: 'You are doubled' };
 
     // The parent remounts this component for each question, so the order is drawn once.
     // svelte-ignore state_referenced_locally
@@ -27,6 +23,7 @@
     function tap(choice) {
         if (!revealed && selected === choice) {
             chosen = choice;
+            markDone(id);
             reveal();
             return;
         }
@@ -45,7 +42,15 @@
     }
 </script>
 
-<Board position={question.position} {theme} move={arrows} offered={question.kind === 'take'} decider={question.decider} />
+<div class="pills">
+    {#if question.decider === 'opponent'}<span class="pill">Opponent's decision</span>{/if}
+    {#if done.has(id)}<span class="pill done">✓ Done</span>{/if}
+    <button class="flag" aria-pressed={flagged.has(id)} onclick={() => toggleFlag(id)}>
+        {flagged.has(id) ? '⚑ Flagged' : '⚐ Flag'}
+    </button>
+</div>
+
+<Board position={question.position} {theme} move={arrows} offered={question.kind === 'take'} />
 
 <div class="status">
     <p class="prompt" class:right={chosen?.correct} class:wrong={chosen && !chosen.correct} role="status">
@@ -54,7 +59,7 @@
         {:else if revealed}
             Answer
         {:else}
-            {selected ? 'Tap again to confirm' : PROMPTS[question.kind][question.decider]}
+            {selected ? 'Tap again to confirm' : PROMPTS[question.kind]}
         {/if}
     </p>
     {#if !revealed && !onnext}
@@ -85,7 +90,7 @@
     {#if question.comment}
         <p class="comment">{question.comment}</p>
     {/if}
-    <Details {question} choice={selected ?? choices[0]} decider={question.decider} />
+    <Details {question} choice={selected ?? choices[0]} />
 {/if}
 
 {#if chosen && onnext}

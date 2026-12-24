@@ -18,7 +18,7 @@ On the iPhone: Share > Add to Home Screen.
 
 "Blunders or Comments" holds your own decisions (player 1) that lost more than 0.080 equity, plus every position you commented or flagged, including comments and flags on an opponent's decision. Six positions are left out of the quiz because they have fewer than two choices.
 
-The quiz also shows "All", every position of the three collections together.
+The quiz also shows "All", every position of the collections together, and "Flagged", the positions flagged on that device.
 
 The `.db` files are not in git.
 
@@ -28,7 +28,7 @@ The `.db` files are not in git.
 2. It takes the positions of all their collections. If they have none, create one first: `./make-blunders.sh "friends/<name>.db"`.
 3. Run `./publish.sh`.
 
-This assumes your friend is player 1 in their file, which drives the "You" / "Opponent" labels and the blunders rule. Their positions and comments become public, so ask them first.
+This assumes your friend is player 1 in their file, which drives the "Opponent's decision" pill and the blunders rule. Their positions and comments become public, so ask them first.
 
 ## Update the quiz
 

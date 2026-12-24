@@ -19,7 +19,7 @@ Why a website: it is free and never expires. A native app installed with a free 
 ## Behaviour
 
 ### Start
-- One button per collection with its position count, plus "All" when there are several.
+- One button per collection with its position count, plus "All" and "Flagged" (the positions flagged on this device).
 - Then a filter (All, Double, Take, Checker) and a choice between Quiz and Browse.
 
 ### Browse
@@ -28,8 +28,10 @@ Why a website: it is free and never expires. A native app installed with a free 
 
 ### Question
 - blunderDB's board with its own colours, and the score and pip counts as text above and below it (unreadable inside the drawing at phone size).
-- The player to decide sits at the bottom and is named: "You" or "Opponent". The prompt follows: "Your move" or "Opponent's move", "Your cube decision" or "Opponent's cube decision", "You are doubled" or "You doubled: opponent answers".
-- The dice are drawn large under the prompt, not inside the board. The player to decide is at the bottom.
+- The board takes the full page width. The cube sits on the bar: in the middle, or at its owner's edge.
+- You always play the bottom side, the one deciding. An "Opponent's decision" pill marks positions that were the opponent's in the match, because it changes how the comment reads.
+- "Flag" adds the position to "Flagged", or removes it. "✓ Done" appears once the position was answered, right or wrong, in the quiz or while browsing. Revealing the answer does not count. Both are saved on the device only.
+- The dice are drawn large under the prompt, not inside the board.
 - First tap selects a choice (a checker move is previewed with arrows). Second tap on it confirms.
 
 ### Choices
@@ -48,7 +50,7 @@ Why a website: it is free and never expires. A native app installed with a free 
 
 ### Session
 - Random order. A missed position returns at the end until answered correctly.
-- The final score counts first attempts only. Nothing is saved.
+- The final score counts first attempts only. The score is not saved.
 
 ## Next: saved history and phone notes (scoped, not built)
 
@@ -64,10 +66,9 @@ Why a website: it is free and never expires. A native app installed with a free 
 - The command backs up the `.db` first and needs blunderDB closed. It is the only thing that writes to the `.db`, and it may upgrade the file's schema.
 - Notes become public at the next publish, like other comments.
 
-### To check first
-- A position key that survives a rebuilt `.db`, for both history and notes. The current id does not.
-
 ## Export
+- A question id is a hash of the position, prefixed by the friend's name, so flags survive a rebuilt `.db`. Renaming a friend's file loses the flags on it.
+- The export mirrors a position when needed, so the player deciding is always player 0.
 - Each file in `friends/` adds one collection named after it, holding the positions of all its collections. "All" includes them.
 - Works on a temporary copy. The `.db` is never modified.
 - Skips positions with no analysis or fewer than 2 choices, and lists them.
@@ -78,7 +79,7 @@ Why a website: it is free and never expires. A native app installed with a free 
 ## Decisions
 1. **The export runs on the computer, using blunderDB's own Go code.** The analyses are in a versioned binary format with its own compression dictionary. Decoding it on the phone would mean maintaining a second decoder.
 2. **All scoring happens in the export.** The app only displays costs and verdicts, so the rules live and are tested in one place.
-3. **The board code is copied unchanged from blunderDB** (MIT) into `web/src/board/blunderdb/`. To update it, copy the files again. Move arrows are our own (`web/src/board/arrows.js`), thinner than blunderDB's.
+3. **The board code is copied unchanged from blunderDB** (MIT) into `web/src/board/blunderdb/`. To update it, copy the files again. Move arrows (`arrows.js`, thinner) and the cube (`cube.js`, on the bar) are our own, in `web/src/board/`.
 4. **The built site is committed in `docs/`**, which GitHub Pages serves directly. Updating the quiz needs no web build.
 
 ## Acceptance criteria

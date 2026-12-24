@@ -11,11 +11,16 @@ export function drawArrows(two, geometry, cfg, position, steps) {
 
     for (const { from, to } of steps) {
         const start = stackSlotCenter(geometry, cfg, from, Math.min(Math.max(counts[from] - 1, 0), 4));
-        const end = stackSlotCenter(geometry, cfg, to, Math.min(counts[to], 4));
+        const end = to === BEAROFF_POINT ? bearoffEdge(geometry) : stackSlotCenter(geometry, cfg, to, Math.min(counts[to], 4));
         counts[from] = Math.max(counts[from] - 1, 0);
         counts[to] += 1;
         if (start && end) drawArrow(two, geometry.checkerSize, start, end);
     }
+}
+
+/** The board fills the drawing, so a checker borne off points at the right edge, not at a tray. */
+function bearoffEdge({ originX, originY, boardWidth }) {
+    return { x: originX + boardWidth / 2, y: originY };
 }
 
 function drawArrow(two, checkerSize, start, end) {

@@ -20,7 +20,7 @@
         <span class="muted">{index + 1} / {ids.length}</span>
     </header>
     {#key visit}
-        <Question question={questions[ids[index]]} {theme} />
+        <Question id={ids[index]} question={questions[ids[index]]} {theme} />
     {/key}
     <nav>
         <button onclick={() => go(index - 1)}>‹ Prev</button>

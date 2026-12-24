@@ -1,13 +1,11 @@
 <script>
     /**
      * Equity and winning chances behind the answer. `choice` is the one shown on the board.
-     * All numbers are the deciding player's, who sits at the bottom: `chances.you` is theirs.
+     * All numbers are the deciding player's, shown as "You" at the bottom of the board.
      */
-    let { question, choice, decider = 'you' } = $props();
+    let { question, choice } = $props();
 
     const chances = $derived(question.chances ?? choice.chances);
-    const me = $derived(decider === 'you' ? 'You' : 'Opponent');
-    const other = $derived(decider === 'you' ? 'Opponent' : 'You');
 
     // The best play is the one costing nothing, even when another move is shown on the board.
     const bestPlay = $derived(question.choices.find((c) => c.correct && c.cost === 0) ?? choice);
@@ -35,7 +33,7 @@
                 <tr><th></th><th>Win</th><th>Gammon</th><th>Backg.</th></tr>
             </thead>
             <tbody>
-                {#each [[me, chances.you], [other, chances.opponent]] as [name, values]}
+                {#each [['You', chances.you], ['Opponent', chances.opponent]] as [name, values]}
                     <tr>
                         <th>{name}</th>
                         {#each values as value}

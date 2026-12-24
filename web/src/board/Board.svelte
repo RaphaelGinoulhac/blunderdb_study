@@ -1,34 +1,32 @@
 <script>
     import Two from 'two.js';
-    import { boardMetrics, computePipCount, mirrorPosition } from './blunderdb/boardGeometry.js';
+    import { boardMetrics, computePipCount } from './blunderdb/boardGeometry.js';
     import { applyPalette, defaultBoardConfig } from './blunderdb/boardConfig.js';
     import {
         drawCheckers,
-        drawDoublingCube,
         drawFrame,
         drawStaticScene,
         setPageInk
     } from './blunderdb/boardScene.js';
     import { drawArrows } from './arrows.js';
+    import { drawCube } from './cube.js';
     import { moveSteps } from './moves.js';
     import { BOARD_COLORS } from './palette.js';
 
     /**
+     * The player deciding is player 0, drawn at the bottom.
      * `move` is drawn as arrows. `offered` puts the cube on the board, as after a double.
-     * `decider` names the bottom player, the one to move: "you" or "opponent".
      */
-    let { position, theme, move = '', offered = false, decider = 'you' } = $props();
+    let { position, theme, move = '', offered = false } = $props();
 
     // Drawn at a fixed size and scaled by CSS.
     const WIDTH = 520;
-    const HEIGHT = 390;
-    const BOARD_SHARE = 0.76;
+    const HEIGHT = 500;
+    const BOARD_SHARE = 0.99;
 
     let container;
 
-    // The player to decide is at the bottom, which is side 0 once drawn.
-    const shown = $derived(position.player_on_roll === 1 ? mirrorPosition(position) : position);
-    const pips = $derived(computePipCount(shown));
+    const pips = $derived(computePipCount(position));
 
     function scoreText(away) {
         if (away === -1) return 'Money game';
@@ -45,9 +43,9 @@
         const geometry = boardMetrics(WIDTH, HEIGHT, cfg.widthFactor);
         const two = new Two({ type: Two.Types.svg, width: WIDTH, height: HEIGHT });
         drawStaticScene(two, geometry, cfg, false);
-        drawDoublingCube(two, geometry, cfg, shown, offered);
-        drawCheckers(two, geometry, cfg, shown);
-        if (move) drawArrows(two, geometry, cfg, shown, moveSteps(move));
+        drawCube(two, geometry, BOARD_COLORS, position.cube, offered);
+        drawCheckers(two, geometry, cfg, position);
+        if (move) drawArrows(two, geometry, cfg, position, moveSteps(move));
         drawFrame(two, geometry, cfg);
         two.update();
 
@@ -59,24 +57,29 @@
 
 {#snippet player(name, side, pipCount)}
     <div class="player">
-        <span><strong>{name}</strong> · {scoreText(shown.score[side])}</span>
+        <span><strong>{name}</strong> · {scoreText(position.score[side])}</span>
         <span>
-            {#if shown.board.bearoff[side] > 0}{shown.board.bearoff[side]} off ·{/if}
+            {#if position.board.bearoff[side] > 0}{position.board.bearoff[side]} off ·{/if}
             pip {pipCount}
         </span>
     </div>
 {/snippet}
 
 <div>
-    {@render player(decider === 'you' ? 'Opponent' : 'You', 1, pips.pipCount2)}
+    {@render player('Opponent', 1, pips.pipCount2)}
     <div class="board" bind:this={container}></div>
-    {@render player(decider === 'you' ? 'You' : 'Opponent', 0, pips.pipCount1)}
+    {@render player('You', 0, pips.pipCount1)}
 </div>
 
 <style>
     .player {
         display: flex;
         justify-content: space-between;
+    }
+
+    /* Edge to edge: cancels the page's side padding. */
+    .board {
+        margin-inline: calc(-1 * var(--page-padding));
     }
 
     .board :global(svg) {

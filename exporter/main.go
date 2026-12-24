@@ -16,17 +16,14 @@ import (
 	"github.com/kevung/blunderdb/pkg/blunderdb/database"
 )
 
-// idSpace keeps position ids from different databases apart: friend number n starts at n*idSpace.
-const idSpace = 1_000_000_000
-
 type quizFile struct {
-	Collections []quizCollection    `json:"collections"`
-	Questions   map[int64]*question `json:"questions"`
+	Collections []quizCollection     `json:"collections"`
+	Questions   map[string]*question `json:"questions"`
 }
 
 type quizCollection struct {
-	Name        string  `json:"name"`
-	QuestionIDs []int64 `json:"questionIds"`
+	Name        string   `json:"name"`
+	QuestionIDs []string `json:"questionIds"`
 }
 
 type nameList []string
@@ -69,14 +66,14 @@ func run(dbPath, out string, names, friends []string) error {
 	if err != nil {
 		return err
 	}
-	quiz := &quizFile{Questions: map[int64]*question{}}
+	quiz := &quizFile{Questions: map[string]*question{}}
 	for _, c := range collections {
-		if err := addCollection(quiz, db, c.Name, []database.Collection{c}, 0); err != nil {
+		if err := addCollection(quiz, db, c.Name, []database.Collection{c}, ""); err != nil {
 			return err
 		}
 	}
-	for i, path := range friends {
-		if err := addFriend(quiz, path, int64(i+1)*idSpace); err != nil {
+	for _, path := range friends {
+		if err := addFriend(quiz, path); err != nil {
 			return fmt.Errorf("%s: %w", path, err)
 		}
 	}
@@ -155,7 +152,7 @@ func selectCollections(db *database.Database, names []string) ([]database.Collec
 
 // addFriend adds every collection of another player's database as one collection, named after
 // the file. Like in the main database, player 1 is taken to be the owner of the file.
-func addFriend(quiz *quizFile, path string, idOffset int64) error {
+func addFriend(quiz *quizFile, path string) error {
 	label := strings.TrimSuffix(filepath.Base(path), filepath.Ext(path))
 	for _, c := range quiz.Collections {
 		if c.Name == label {
@@ -178,17 +175,18 @@ func addFriend(quiz *quizFile, path string, idOffset int64) error {
 	for _, c := range collections {
 		fmt.Printf("%s: taking their collection %q\n", label, c.Name)
 	}
-	return addCollection(quiz, db, label, collections, idOffset)
+	return addCollection(quiz, db, label, collections, label+"/")
 }
 
 // addCollection adds one quiz collection made of the positions of the given blunderDB collections.
-func addCollection(quiz *quizFile, db *database.Database, label string, collections []database.Collection, idOffset int64) error {
+// idPrefix keeps the same position apart when it is in several databases, with its own comments.
+func addCollection(quiz *quizFile, db *database.Database, label string, collections []database.Collection, idPrefix string) error {
 	players, err := loadDeciders(db)
 	if err != nil {
 		return err
 	}
 	seen := map[int64]bool{}
-	ids := []int64{}
+	ids := []string{}
 	for _, c := range collections {
 		positions, err := db.GetCollectionPositions(c.ID)
 		if err != nil {
@@ -204,7 +202,7 @@ func addCollection(quiz *quizFile, db *database.Database, label string, collecti
 				fmt.Printf("  skipped position %d in %q: %v\n", pos.ID, label, err)
 				continue
 			}
-			id := idOffset + pos.ID
+			id := idPrefix + positionKey(pos)
 			quiz.Questions[id] = q
 			ids = append(ids, id)
 		}

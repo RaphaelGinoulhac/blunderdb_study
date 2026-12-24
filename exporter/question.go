@@ -1,7 +1,9 @@
 package main
 
 import (
+	"crypto/sha256"
 	"errors"
+	"fmt"
 	"math"
 	"slices"
 	"strings"
@@ -46,7 +48,16 @@ type chances struct {
 	Opponent [3]float64 `json:"opponent"`
 }
 
+// positionKey identifies a position by its content, so that what the phone saved about it
+// survives a rebuilt database. blunderDB's own id does not.
+func positionKey(pos domain.Position) string {
+	pos = pos.NormalizeForStorage()
+	content := fmt.Sprint(pos.Board, pos.Cube, pos.Dice, pos.Score, pos.DecisionType)
+	return fmt.Sprintf("%x", sha256.Sum256([]byte(content)))[:12]
+}
+
 func newQuestion(pos domain.Position, a *domain.PositionAnalysis) (*question, error) {
+	pos = pos.NormalizeForStorage() // the player deciding is always player 0, drawn at the bottom
 	if pos.DecisionType == domain.CheckerAction {
 		choices, err := checkerChoices(&pos, a)
 		return &question{Position: pos, Kind: "checker", Choices: choices}, err
