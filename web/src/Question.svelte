@@ -2,11 +2,10 @@
     import Board from './board/Board.svelte';
     import Details from './Details.svelte';
     import Dice from './Dice.svelte';
-    import { answers, flagged, saveAnswer, toggleFlag } from './lib/saved.js';
-    import { shuffled } from './lib/session.js';
+    import { saveAnswer } from './lib/saved.js';
+    import { shuffled } from './lib/random.js';
 
-    /** A quiz passes `onnext`. Browsing leaves it out and may reveal the answer without guessing. */
-    let { id, question, theme, onnext = null } = $props();
+    let { id, question, theme } = $props();
 
     const PROMPTS = { checker: 'Your move', double: 'Your cube decision', take: 'You are doubled' };
 
@@ -18,7 +17,6 @@
     let chosen = $state.raw(null);
     let revealed = $state(false);
 
-    const lastCorrect = $derived(answers.get(id)); // null when done before results were saved
     const arrows = $derived(question.kind === 'checker' && selected ? selected.label : '');
 
     function tap(choice) {
@@ -49,18 +47,6 @@
     }
 </script>
 
-<div class="pills">
-    {#if question.decider === 'opponent'}<span class="pill">Opponent's decision</span>{/if}
-    {#if answers.has(id)}
-        <span class="pill" class:right={lastCorrect === true} class:wrong={lastCorrect === false}>
-            {lastCorrect === false ? '✗' : '✓'} Done
-        </span>
-    {/if}
-    <button class="flag" aria-pressed={flagged.has(id)} onclick={() => toggleFlag(id)}>
-        {flagged.has(id) ? '⚑ Flagged' : '⚐ Flag'}
-    </button>
-</div>
-
 <Board position={question.position} {theme} move={arrows} offered={question.kind === 'take'} />
 
 <div class="status">
@@ -70,25 +56,22 @@
         {:else if revealed}
             Answer
         {:else}
-            {selected ? 'Tap again to confirm' : PROMPTS[question.kind]}
+            {selected ? 'Tap to confirm' : PROMPTS[question.kind]}
         {/if}
     </p>
-    {#if !revealed && !onnext}
+    {#if question.kind === 'checker'}<Dice dice={question.position.dice} />{/if}
+    {#if !revealed}
         <button class="link" onclick={reveal}>Show answer</button>
     {/if}
 </div>
 
-{#if question.kind === 'checker'}
-    <div class="dice-row"><Dice dice={question.position.dice} /></div>
-{/if}
-
-<div class="list">
+<div class="list choices">
     {#each choices as choice}
         <button class={verdictClass(choice)} class:selected={selected === choice} onclick={() => tap(choice)}>
             <span>{choice.label}</span>
             {#if revealed}
                 <span class="details">
-                    {#if choice === chosen}<span class="tag">Your answer</span>{/if}
+                    {#if choice === chosen}<span class="tag">Yours</span>{/if}
                     {#if choice.played}<span class="tag">Played</span>{/if}
                     {#if choice.wrongReason}
                         <span class="tag">Wrong reason</span>
@@ -106,8 +89,4 @@
         <p class="comment">{question.comment}</p>
     {/if}
     <Details {question} choice={selected ?? choices[0]} />
-{/if}
-
-{#if chosen && onnext}
-    <button class="primary next" onclick={() => onnext(chosen.correct)}>Next</button>
 {/if}

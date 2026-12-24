@@ -1,6 +1,6 @@
 # Backgammon blunder quiz
 
-Review [blunderDB](https://github.com/kevung/blunderDB) positions on a phone, as a multiple-choice quiz. The design is in [SPEC.md](SPEC.md), ideas for later in [IMPROVEMENTS.md](IMPROVEMENTS.md).
+Review [blunderDB](https://github.com/kevung/blunderDB) positions on a phone, as multiple-choice questions. The design is in [SPEC.md](SPEC.md), ideas for later in [IMPROVEMENTS.md](IMPROVEMENTS.md).
 
 ## Open the quiz
 

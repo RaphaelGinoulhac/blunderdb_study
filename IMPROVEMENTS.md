@@ -7,9 +7,10 @@ The goal is to build pattern recognition through deliberate reasoning. Memorizin
 1. **Notes on the phone.** 430 of the 953 positions in "Blunders or Comments" have no comment (December 2026). Start with a text box saved on the device and a "Share notes" button. Writing the notes back to the `.db` comes later, see "Phone notes" in [SPEC.md](SPEC.md).
 2. **Filters that combine**, on the collection screen. Example: checker plays, not done, costing at least 0.200.
    - Type: All, Double, Take, Checker (exists today).
-   - Done: all or not done.
+   - Result: any, not done, incorrect. The filters apply to the map, which becomes a visible to-do list.
    - Size of the blunder: any, or above a cost. 141 of the 953 cost at least 0.200.
-3. **Prettier progress.** The share done and correct is a line of small grey text under each collection and type. Something visual would read faster, for example a thin bar per row: correct, incorrect, not done.
+3. **Copy the position ID (XGID)**, to find a flagged position in blunderDB. To check first: how its search accepts one.
+4. **Prettier progress.** The share done and correct is a line of small grey text under each collection and type. Something visual would read faster, for example a thin bar per row: correct, incorrect, not done.
 
 ## Where to do what
 
@@ -42,6 +43,7 @@ Flags and "Done" ticks stay on the phone. For now, open "Flagged" on the phone w
 - **Spaced repetition** (blunderDB uses the FSRS algorithm) and **sending results to blunderDB's Anki decks**: they train recall of exact positions.
 - **Accuracy over time**: the app shows the share of correct latest answers. A history would mostly measure memory once positions repeat.
 - **Themes and game phases**: classify in blunderDB. A theme can reach the app as a collection.
+- **Stats view**: the map and the percentages cover most of it. The number worth adding is the average equity lost per type, which separates small misses from real blunders.
 - **Resulting board**: preview the position after a move instead of arrows.
 - **Board colours** and **landscape layout**.
 - **Private site**: Cloudflare Pages behind a login instead of a public repo.

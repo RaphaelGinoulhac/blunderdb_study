@@ -1,35 +1,75 @@
 <script>
+    import { onMount } from 'svelte';
+    import { randomIndex } from './lib/random.js';
+    import { answers, flagged, toggleFlag } from './lib/saved.js';
     import Question from './Question.svelte';
-    import { randomOtherIndex } from './lib/session.js';
 
-    let { ids, questions, theme, onquit } = $props();
+    let { ids, numbers, startIndex, questions, theme, onquit } = $props();
 
-    let index = $state(0);
+    // svelte-ignore state_referenced_locally
+    let index = $state(startIndex);
     let visit = $state(0); // remounts Question, even when there is only one
+    let seen = []; // the indexes before this one, for Prev
 
-    function go(to) {
+    const id = $derived(ids[index]);
+    const lastCorrect = $derived(answers.get(id)); // null when done before results were saved
+
+    onMount(() => window.scrollTo(0, 0));
+
+    function show(to) {
         index = (to + ids.length) % ids.length;
         visit++;
         window.scrollTo(0, 0);
+    }
+
+    function advance(to) {
+        seen.push(index);
+        show(to);
+    }
+
+    function previous() {
+        show(seen.pop() ?? index - 1);
     }
 </script>
 
 <main>
     <header>
-        <button class="link" onclick={onquit}>Back</button>
-        <span class="muted">{index + 1} / {ids.length}</span>
+        <button class="link" onclick={() => onquit(id)}>Back</button>
+        {#if questions[id].decider === 'opponent'}<span class="pill">Opponent's decision</span>{/if}
+        {#if answers.has(id)}
+            <span class="pill" class:right={lastCorrect === true} class:wrong={lastCorrect === false}>
+                {lastCorrect === false ? '✗' : '✓'} Done
+            </span>
+        {/if}
+        <button class="flag" aria-label="Flag" aria-pressed={flagged.has(id)} onclick={() => toggleFlag(id)}>
+            {flagged.has(id) ? '⚑' : '⚐'}
+        </button>
+        <span class="muted">#{numbers.get(id)}</span>
     </header>
     {#key visit}
-        <Question id={ids[index]} question={questions[ids[index]]} {theme} />
+        <Question {id} question={questions[id]} {theme} />
     {/key}
     <nav>
-        <button onclick={() => go(index - 1)}>‹ Prev</button>
-        <button onclick={() => go(randomOtherIndex(index, ids.length))}>Random</button>
-        <button onclick={() => go(index + 1)}>Next ›</button>
+        <button onclick={previous}>‹ Prev</button>
+        <button onclick={() => advance(randomIndex(ids, answers, index))}>Random</button>
+        <button onclick={() => advance(index + 1)}>Next ›</button>
     </nav>
 </main>
 
 <style>
+    header {
+        justify-content: flex-start;
+        gap: 6px;
+    }
+
+    .flag {
+        min-width: 32px;
+        min-height: 44px;
+        margin-left: auto;
+        color: var(--color-primary);
+        font-size: 24px;
+    }
+
     nav {
         position: sticky;
         bottom: 0;

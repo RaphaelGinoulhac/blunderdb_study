@@ -14,7 +14,7 @@
 {#if dice[0] > 0 && dice[1] > 0}
     <span class="dice" aria-label={`Dice ${dice[0]} and ${dice[1]}`}>
         {#each dice as die}
-            <svg viewBox="0 0 100 100" width="52" height="52" aria-hidden="true">
+            <svg viewBox="0 0 100 100" width="40" height="40" aria-hidden="true">
                 <rect x="4" y="4" width="92" height="92" rx="18" fill="var(--color-surface)" stroke="var(--color-text)" stroke-width="6" />
                 {#each PIPS[die] as [x, y]}
                     <circle cx={x} cy={y} r="9.5" fill="var(--color-text)" />

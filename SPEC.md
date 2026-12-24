@@ -20,19 +20,21 @@ Why a website: it is free and never expires. A native app installed with a free 
 
 ### Start
 - One button per collection with its position count, plus "All" and "Flagged" (the positions flagged on this device).
-- Then a filter (All, Double, Take, Checker) and a choice between Quiz and Browse.
-- Each collection and each filter shows the share of positions done, and the share answered correctly among those. Only the latest answer to a position counts, from a quiz or from browsing.
+- Then a type filter (All, Double, Take, Checker), a "Random position" button and the map.
+- The map has one numbered cell per position: green when the latest answer was correct, red when it was not, dark grey when the result is unknown, plain when not done, with a small flag on flagged ones. Tapping a cell opens the position. Numbers follow the collection order whatever the filter.
+- Each collection and each filter shows the share of positions done, and the share answered correctly among those. Only the latest answer to a position counts.
 
 ### Browse
-- Positions in collection order, with Prev, Next and Random.
-- Answering works as in the quiz. "Show answer" reveals without guessing.
+- Next follows the map. Random picks a position not done yet, or any other once they all are. Prev returns to the position seen before.
+- "Show answer" reveals without guessing.
+- Back returns to the map, on the last position seen, with the same type filter.
 
 ### Question
 - blunderDB's board with its own colours, and the score and pip counts as text above and below it (unreadable inside the drawing at phone size).
 - The board takes the full page width. The cube sits on the bar: in the middle, or at its owner's edge.
 - You always play the bottom side, the one deciding. An "Opponent's decision" pill marks positions that were the opponent's in the match, because it changes how the comment reads.
-- "Flag" adds the position to "Flagged", or removes it. A "Done" pill appears once the position was answered, in the quiz or while browsing: green "✓ Done" when the latest answer was correct, red "✗ Done" when it was not. Revealing the answer does not count. Both are saved on the device only.
-- The dice are drawn large under the prompt, not inside the board.
+- "Flag" adds the position to "Flagged", or removes it. A "Done" pill appears once the position was answered: green "✓ Done" when the latest answer was correct, red "✗ Done" when it was not. Revealing the answer does not count. Both are saved on the device only.
+- The dice are next to the prompt, not inside the board. The choices are in two columns, so a whole checker question fits on a phone screen without scrolling.
 - First tap selects a choice (a checker move is previewed with arrows). Second tap on it confirms.
 
 ### Choices
@@ -48,10 +50,6 @@ Why a website: it is free and never expires. A native app installed with a free 
 - The cost of a double/take or double/pass answer adds the doubler's error and the responder's error.
 - After answering: correct or wrong, the cost of every choice, and a mark on what was played. Tapping a choice shows its arrows.
 - Then the position's blunderDB comments, oldest first, the equity of each action, and win, gammon and backgammon percentages for both players. For a checker play, the best play and its absolute equity come first, then the percentages of the tapped move. All numbers are the deciding player's, who sits at the bottom.
-
-### Session
-- Random order. A missed position returns at the end until answered correctly.
-- The final score counts first attempts only. The score is not saved.
 
 ## Next: phone notes (scoped, not built)
 
@@ -80,7 +78,6 @@ Why a website: it is free and never expires. A native app installed with a free 
 ## Acceptance criteria
 - [ ] Exporting a named collection produces a quiz file and leaves the `.db` byte-identical.
 - [ ] The three question types show the choices above, and the verdict follows the rules.
-- [ ] A missed position comes back before the session ends.
 - [ ] The app reopens and works with no network after one visit.
 - [ ] It fits an iPhone screen in portrait without horizontal scrolling.
 

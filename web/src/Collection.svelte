@@ -1,11 +1,19 @@
 <script>
     import { FILTERS, filterByKind } from './lib/filters.js';
+    import { randomIndex } from './lib/random.js';
+    import { answers } from './lib/saved.js';
+    import PositionMap from './PositionMap.svelte';
     import ProgressLabel from './ProgressLabel.svelte';
 
-    let { collection, questions, onquiz, onbrowse, onback } = $props();
+    let { collection, questions, kind = $bindable(), lastSeenId, onbrowse, onback } = $props();
 
-    let kind = $state('all');
     const ids = $derived(filterByKind(collection.questionIds, questions, kind));
+    // Numbered within the collection, so a position keeps its number whatever the filter.
+    const numbers = $derived(new Map(collection.questionIds.map((id, i) => [id, i + 1])));
+
+    function open(index) {
+        onbrowse({ ids, numbers, startIndex: index });
+    }
 </script>
 
 <main>
@@ -23,6 +31,6 @@
         {/each}
     </div>
 
-    <button class="primary" disabled={ids.length === 0} onclick={() => onquiz(ids)}>Quiz</button>
-    <button class="secondary" disabled={ids.length === 0} onclick={() => onbrowse(ids)}>Browse in order</button>
+    <button class="primary" disabled={ids.length === 0} onclick={() => open(randomIndex(ids, answers))}>Random position</button>
+    <PositionMap {ids} {numbers} {lastSeenId} onpick={open} />
 </main>
