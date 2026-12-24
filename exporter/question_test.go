@@ -286,3 +286,23 @@ func TestPositionKeyDependsOnContentOnly(t *testing.T) {
 		t.Error("two different rolls share a key")
 	}
 }
+
+func TestNoDoubleAndTooGoodAreDifferentAnswers(t *testing.T) {
+	cases := []struct {
+		name                          string
+		noDouble, take, pass          float64
+		noDoubleReason, tooGoodReason bool // whether each is right for the wrong reason
+	}{
+		{"not good enough", 0.4, 0.2, 1, false, true},
+		{"too good", 1.2, 1.7, 1, true, false},
+		{"should double", 0.4, 0.5, 1, false, false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			choices := doubleChoices(cubeAnalysis(tc.noDouble, tc.take, tc.pass, "No Double"))
+			if choices[0].WrongReason != tc.noDoubleReason || choices[3].WrongReason != tc.tooGoodReason {
+				t.Errorf("no double = %+v, too good = %+v", choices[0], choices[3])
+			}
+		})
+	}
+}

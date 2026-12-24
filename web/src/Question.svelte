@@ -35,6 +35,12 @@
         selected = choices.find((c) => c.correct && c.cost === 0) ?? selected; // show the best one
     }
 
+    function verdict({ correct, wrongReason, label }) {
+        if (correct) return 'Correct';
+        if (!wrongReason) return 'Wrong';
+        return label === 'No double' ? 'Right not to double, but you are too good' : 'Right not to double, but you are not too good';
+    }
+
     function verdictClass(choice) {
         if (!revealed) return '';
         if (choice.correct) return 'right';
@@ -55,7 +61,7 @@
 <div class="status">
     <p class="prompt" class:right={chosen?.correct} class:wrong={chosen && !chosen.correct} role="status">
         {#if chosen}
-            {chosen.correct ? 'Correct' : 'Wrong'}
+            {verdict(chosen)}
         {:else if revealed}
             Answer
         {:else}
@@ -79,7 +85,11 @@
                 <span class="details">
                     {#if choice === chosen}<span class="tag">Your answer</span>{/if}
                     {#if choice.played}<span class="tag">Played</span>{/if}
-                    <span class="cost">{choice.cost === 0 ? '0' : `−${choice.cost.toFixed(3)}`}</span>
+                    {#if choice.wrongReason}
+                        <span class="tag">Wrong reason</span>
+                    {:else}
+                        <span class="cost">{choice.cost === 0 ? '0' : `−${choice.cost.toFixed(3)}`}</span>
+                    {/if}
                 </span>
             {/if}
         </button>

@@ -34,12 +34,14 @@ type question struct {
 }
 
 type choice struct {
-	Label   string   `json:"label"`
-	Cost    float64  `json:"cost"` // equity lost against the best choice, never negative
-	Correct bool     `json:"correct"`
-	Played  bool     `json:"played"`
-	Equity  float64  `json:"equity"` // for the player deciding
-	Chances *chances `json:"chances,omitempty"`
+	Label   string  `json:"label"`
+	Cost    float64 `json:"cost"` // equity lost against the best choice, never negative
+	Correct bool    `json:"correct"`
+	Played  bool    `json:"played"`
+	// WrongReason: not doubling is right, but this answer misjudges whether you are too good.
+	WrongReason bool     `json:"wrongReason,omitempty"`
+	Equity      float64  `json:"equity"` // for the player deciding
+	Chances     *chances `json:"chances,omitempty"`
 }
 
 // chances are win, gammon and backgammon percentages.
@@ -139,6 +141,7 @@ func doubleChoices(a *domain.PositionAnalysis) []choice {
 	takeCost := round3(best - double + take - double)
 	passCost := round3(best - double + pass - double)
 	tooGood := noDouble > pass
+	holdIsRight := holdCost < closeCost
 
 	held, doubledTaken, doubledPassed := false, false, false
 	for _, action := range playedCubeActions(a) {
@@ -151,10 +154,10 @@ func doubleChoices(a *domain.PositionAnalysis) []choice {
 		}
 	}
 	return []choice{
-		{Label: "No double", Cost: holdCost, Correct: holdCost < closeCost && !tooGood, Played: held && !tooGood, Equity: noDouble},
+		{Label: "No double", Cost: holdCost, Correct: holdIsRight && !tooGood, WrongReason: holdIsRight && tooGood, Played: held && !tooGood, Equity: noDouble},
 		{Label: "Double, take", Cost: takeCost, Correct: takeCost < closeCost, Played: doubledTaken, Equity: take},
 		{Label: "Double, pass", Cost: passCost, Correct: passCost < closeCost, Played: doubledPassed, Equity: pass},
-		{Label: "Too good to double", Cost: holdCost, Correct: holdCost < closeCost && tooGood, Played: held && tooGood, Equity: noDouble},
+		{Label: "Too good to double", Cost: holdCost, Correct: holdIsRight && tooGood, WrongReason: holdIsRight && !tooGood, Played: held && tooGood, Equity: noDouble},
 	}
 }
 

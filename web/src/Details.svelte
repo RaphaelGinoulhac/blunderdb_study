@@ -9,8 +9,12 @@
 
     // The best play is the one costing nothing, even when another move is shown on the board.
     const bestPlay = $derived(question.choices.find((c) => c.correct && c.cost === 0) ?? choice);
-    // "No double" and "Too good" are the same action, so they share one equity.
-    const equities = $derived(question.kind === 'checker' ? [bestPlay] : question.choices.slice(0, 3));
+    const equities = $derived(question.kind === 'double' ? doubleEquities(question.choices) : question.kind === 'take' ? question.choices : [bestPlay]);
+
+    /** Not doubling has one equity, shown under the name that fits: "No double" or "Too good". */
+    function doubleEquities([noDouble, take, pass, tooGood]) {
+        return [tooGood.equity > pass.equity ? tooGood : noDouble, take, pass];
+    }
 
     function signed(equity) {
         return `${equity > 0 ? '+' : ''}${equity.toFixed(3).replace('-', '−')}`;

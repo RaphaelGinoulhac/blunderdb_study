@@ -43,7 +43,7 @@ Why a website: it is free and never expires. A native app installed with a free 
 
 ### Verdict
 - A choice is correct when its cost is under 0.020.
-- "No double" and "Too good" are the same action, so they cost the same. Only the one that fits can be correct: "Too good" when not doubling is worth more than a pass, "No double" otherwise.
+- "No double" and "Too good" are different answers: "Too good" fits when not doubling is worth more than a pass, "No double" otherwise. When not doubling is right, the other one is wrong and marked "Wrong reason" instead of a cost, since the play itself loses nothing. When doubling is right, both are wrong and cost the same.
 - The cost of a double/take or double/pass answer adds the doubler's error and the responder's error.
 - After answering: correct or wrong, the cost of every choice, and a mark on what was played. Tapping a choice shows its arrows.
 - Then the position's blunderDB comments, oldest first, the equity of each action, and win, gammon and backgammon percentages for both players. For a checker play, the best play and its absolute equity come first, then the percentages of the tapped move. All numbers are the deciding player's, who sits at the bottom.

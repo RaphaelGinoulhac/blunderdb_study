@@ -1,19 +1,48 @@
 # Possible improvements
 
-Roughly by how much they would help studying.
+The goal is to build pattern recognition through deliberate reasoning. Memorizing answers does not help much, because a small change in the position can change the decision.
 
-## Scoped, to build next
+## To build, in order
 
-See "Next" in [SPEC.md](SPEC.md): saved history and phone notes.
+1. **Notes on the phone.** 430 of the 953 positions in "Blunders or Comments" have no comment (December 2026). Start with a text box saved on the device and a "Share notes" button. Writing the notes back to the `.db` comes later, see "Phone notes" in [SPEC.md](SPEC.md).
+2. **Filters that combine**, on the collection screen. Example: checker plays, not done, costing at least 0.200.
+   - Type: All, Double, Take, Checker (exists today).
+   - Done: all or not done.
+   - Size of the blunder: any, or above a cost. 141 of the 953 cost at least 0.200.
+3. **No repeat of misses in the same session.** A missed position currently comes back until it is right, which rewards memorizing. Offer to flag it instead.
 
-## Ideas
+## Where to do what
 
-- **Filter by game phase**.
-- **Spaced repetition**: remember answers and schedule reviews over days. Needs saved history. blunderDB uses the FSRS algorithm.
-- **Pick by error size**: export every decision above a cost, for one player, without building a collection.
-- **Send results back to blunderDB**: feed quiz answers into its Anki decks.
+| On the computer, in blunderDB | On the phone, in the app |
+|---|---|
+| Import matches and analyse them | Answer positions, a few every day |
+| Choose positions: collections, `./make-blunders.sh` | Flag the ones you cannot explain |
+| Classify by theme, search for similar positions | Read comments after answering |
+| Write and edit comments | Write short notes (once built) |
+| Dig into a flagged position: other moves, variations | Browse `reference` to compare with known doubles |
+
+Flags and "Done" ticks stay on the phone. For now, open "Flagged" on the phone while working in blunderDB.
+
+## How to study
+
+**Every day, on the phone:** about 10 positions.
+- Before looking at the choices, name your plan, the main threat and your candidate moves. Four options make it easier than a real game.
+- For a cube decision, estimate your win and gammon chances first, then check them against the table.
+- Flag a position when you cannot explain the answer, even if you got it right.
+
+**Every week, on the computer:** go through "Flagged".
+- Write one sentence per position in blunderDB: "X because Y, would change if Z". The last part is what transfers to other positions.
+- Unflag it once you can explain it.
+- Run `./publish.sh` to get the new comments on the phone.
+
+**After a month or more:** redo old blunders, to check that the reasoning has changed.
+
+## Later, or maybe never
+
+- **Spaced repetition** (blunderDB uses the FSRS algorithm) and **sending results to blunderDB's Anki decks**: they train recall of exact positions.
+- **Accuracy history**, scoped in [SPEC.md](SPEC.md): once positions repeat, it mostly measures memory.
+- **Themes and game phases**: classify in blunderDB. A theme can reach the app as a collection.
 - **Resulting board**: preview the position after a move instead of arrows.
-- **Board themes**: a choice of colours. The app has one palette.
-- **Landscape layout.**
+- **Board colours** and **landscape layout**.
 - **Private site**: Cloudflare Pages behind a login instead of a public repo.
 - **Password-protected `.dbx` files** as export input.
