@@ -31,7 +31,7 @@ Why a website: it is free and never expires. A native app installed with a free 
 - blunderDB's board with its own colours, and the score and pip counts as text above and below it (unreadable inside the drawing at phone size).
 - The board takes the full page width. The cube sits on the bar: in the middle, or at its owner's edge.
 - You always play the bottom side, the one deciding. An "Opponent's decision" pill marks positions that were the opponent's in the match, because it changes how the comment reads.
-- "Flag" adds the position to "Flagged", or removes it. "✓ Done" appears once the position was answered, right or wrong, in the quiz or while browsing. Revealing the answer does not count. Both are saved on the device only.
+- "Flag" adds the position to "Flagged", or removes it. A "Done" pill appears once the position was answered, in the quiz or while browsing: green "✓ Done" when the latest answer was correct, red "✗ Done" when it was not. Revealing the answer does not count. Both are saved on the device only.
 - The dice are drawn large under the prompt, not inside the board.
 - First tap selects a choice (a checker move is previewed with arrows). Second tap on it confirms.
 

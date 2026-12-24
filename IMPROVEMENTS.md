@@ -9,6 +9,7 @@ The goal is to build pattern recognition through deliberate reasoning. Memorizin
    - Type: All, Double, Take, Checker (exists today).
    - Done: all or not done.
    - Size of the blunder: any, or above a cost. 141 of the 953 cost at least 0.200.
+3. **Prettier progress.** The share done and correct is a line of small grey text under each collection and type. Something visual would read faster, for example a thin bar per row: correct, incorrect, not done.
 
 ## Where to do what
 

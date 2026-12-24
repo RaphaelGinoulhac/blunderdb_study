@@ -18,6 +18,7 @@
     let chosen = $state.raw(null);
     let revealed = $state(false);
 
+    const lastCorrect = $derived(answers.get(id)); // null when done before results were saved
     const arrows = $derived(question.kind === 'checker' && selected ? selected.label : '');
 
     function tap(choice) {
@@ -50,7 +51,11 @@
 
 <div class="pills">
     {#if question.decider === 'opponent'}<span class="pill">Opponent's decision</span>{/if}
-    {#if answers.has(id)}<span class="pill done">✓ Done</span>{/if}
+    {#if answers.has(id)}
+        <span class="pill" class:right={lastCorrect === true} class:wrong={lastCorrect === false}>
+            {lastCorrect === false ? '✗' : '✓'} Done
+        </span>
+    {/if}
     <button class="flag" aria-pressed={flagged.has(id)} onclick={() => toggleFlag(id)}>
         {flagged.has(id) ? '⚑ Flagged' : '⚐ Flag'}
     </button>

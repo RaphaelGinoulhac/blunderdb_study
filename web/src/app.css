@@ -157,9 +157,14 @@ button {
     white-space: nowrap;
 }
 
-.pill.done {
+.pill.right {
     border-color: var(--color-success);
     color: var(--color-success);
+}
+
+.pill.wrong {
+    border-color: var(--color-danger);
+    color: var(--color-danger);
 }
 
 .flag {
