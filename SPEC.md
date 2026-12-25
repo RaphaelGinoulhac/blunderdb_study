@@ -19,7 +19,7 @@ Why a website: it is free and never expires. A native app installed with a free 
 ## Behaviour
 
 ### Start
-- One button per collection with its position count, plus "All" and "Flagged" (the positions flagged on this device).
+- One button per collection. Below a line, three groups across all collections: "All", "Flagged" (on this device) and "With Comment" (a blunderDB comment, or a note written on this device). The comments of the "reference" collection do not count, they are not informative.
 - Then a type filter (All, Double, Take, Checker), a "Random position" button and the map.
 - The map has one numbered cell per position: green when the latest answer was correct, red when it was not, dark grey when the result is unknown, plain when not done, with a small flag on flagged ones. Tapping a cell opens the position. Numbers follow the collection order whatever the filter.
 - Each collection and each filter shows how many positions are done, a bar of the results (green correct, red incorrect, dark grey unknown, empty not done) and the share answered correctly among those with a known result. Only the latest answer to a position counts.

@@ -2,16 +2,19 @@
 
 The goal is to build pattern recognition through deliberate reasoning. Memorizing answers does not help much, because a small change in the position can change the decision.
 
+## Practical TODO
+
+- [ ] Add Louis' collection.
+- [ ] Build the export back into blunderDB (item 1 below).
+- [ ] Curate a new collection from the flagged positions I reviewed, then split the work with Louis to write explanations on that set.
+- [ ] Update collections from newer blunderDB files without losing data in the app (flags, answers, notes). Write the procedure down.
+
 ## To build, in order
 
 1. **Flags and notes back into blunderDB.** A command on the computer reads the exported progress file, adds the notes as comments and builds a "Flagged on phone" collection. See "Next" in [SPEC.md](SPEC.md) for the notes.
    - Question ids are a hash of the position, so the command recomputes the hashes from the `.db` to find each position. The prefix of an id says which friend's file it belongs to.
    - It writes to the `.db`: back it up first, with blunderDB closed.
    - 430 of the 953 positions in "Blunders or Comments" have no comment (December 2026).
-2. **Filters that combine**, on the collection screen. Example: checker plays, not done, costing at least 0.200.
-   - Type: All, Double, Take, Checker (exists today).
-   - Result: any, not done, incorrect. The filters apply to the map, which becomes a visible to-do list.
-   - Size of the blunder: any, or above a cost. 141 of the 953 cost at least 0.200.
 
 ## Where to do what
 
@@ -41,6 +44,7 @@ Flags, notes and "Done" ticks stay on the phone. Until item 1 is built, open "Fl
 
 ## Later, or maybe never
 
+- **Filters that combine** (result, blunder size) on the collection screen. The groups on the first screen and the type split are enough for now.
 - **Merging progress** from two devices. An import replaces what is there.
 - **Spaced repetition** (blunderDB uses the FSRS algorithm) and **sending results to blunderDB's Anki decks**: they train recall of exact positions.
 - **Accuracy over time**: the app shows the share of correct latest answers. A history would mostly measure memory once positions repeat.

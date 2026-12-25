@@ -18,7 +18,7 @@ On the iPhone: Share > Add to Home Screen.
 
 "Blunders or Comments" holds your own decisions (player 1) that lost more than 0.080 equity, plus every position you commented or flagged, including comments and flags on an opponent's decision. Six positions are left out of the quiz because they have fewer than two choices.
 
-The quiz also shows "All", every position of the collections together, and "Flagged", the positions flagged on that device.
+The app also groups positions across the collections: "All", "Flagged" (on that device) and "With Comment" (a blunderDB comment or a note written on that device).
 
 The `.db` files are not in git.
 

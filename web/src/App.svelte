@@ -1,6 +1,6 @@
 <script>
     import { applyThemeTokens } from './board/blunderdb/themes.js';
-    import { flagged } from './lib/saved.js';
+    import { flagged, notes } from './lib/saved.js';
     import Browse from './Browse.svelte';
     import Collection from './Collection.svelte';
     import ProgressLabel from './ProgressLabel.svelte';
@@ -14,8 +14,8 @@
     let lastSeenId = $state(null);
     let theme = $state.raw(applyThemeTokens('system'));
 
-    const collections = $derived(quiz ? withAllAndFlagged(quiz) : []);
-    const collection = $derived(collections.find((c) => c.name === collectionName));
+    const groups = $derived(quiz ? groupsAcross(quiz) : []);
+    const collection = $derived(quiz && [...quiz.collections, ...groups].find((c) => c.name === collectionName));
 
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
         theme = applyThemeTokens('system');
@@ -33,13 +33,19 @@
         }
     }
 
-    function withAllAndFlagged({ collections, questions }) {
+    /** Shown like collections, but made of positions from all of them. */
+    function groupsAcross({ collections, questions }) {
         const all = [...new Set(collections.flatMap((c) => c.questionIds))];
         return [
-            ...collections,
             { name: 'All', questionIds: all },
-            { name: 'Flagged', questionIds: [...flagged].filter((id) => questions[id]) }
+            { name: 'Flagged', questionIds: [...flagged].filter((id) => questions[id]) },
+            { name: 'With Comment', questionIds: all.filter((id) => notes.has(id) || hasUsefulComment(id, questions)) }
         ];
+    }
+
+    /** Every position of the "reference" collection has a comment, but not an informative one. */
+    function hasUsefulComment(id, questions) {
+        return questions[id].comment && !id.startsWith('reference/');
     }
 
     function openCollection(name) {
@@ -54,6 +60,16 @@
     }
 </script>
 
+{#snippet list(items)}
+    <div class="list">
+        {#each items as item}
+            <button onclick={() => openCollection(item.name)}>
+                <ProgressLabel name={item.name} ids={item.questionIds} />
+            </button>
+        {/each}
+    </div>
+{/snippet}
+
 {#if error}
     <main class="centered">
         <p>{error}</p>
@@ -66,13 +82,9 @@
 {:else if !collection}
     <main>
         <h1>Blunders</h1>
-        <div class="list">
-            {#each collections as item}
-                <button onclick={() => openCollection(item.name)}>
-                    <ProgressLabel name={item.name} ids={item.questionIds} />
-                </button>
-            {/each}
-        </div>
+        {@render list(quiz.collections)}
+        <hr />
+        {@render list(groups)}
         <ProgressTransfer />
     </main>
 {:else}
@@ -85,3 +97,12 @@
         onback={() => (collectionName = '')}
     />
 {/if}
+
+<style>
+    hr {
+        width: 100%;
+        margin: 4px 0;
+        border: 0;
+        border-top: 2px solid var(--color-border);
+    }
+</style>
