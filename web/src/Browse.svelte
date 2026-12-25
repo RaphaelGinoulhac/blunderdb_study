@@ -12,7 +12,7 @@
     let seen = []; // the indexes before this one, for Prev
 
     const id = $derived(ids[index]);
-    const lastCorrect = $derived(answers.get(id)); // null when done before results were saved
+    const lastCorrect = $derived(answers.get(id)?.correct); // null when done before results were saved
 
     onMount(() => window.scrollTo(0, 0));
 

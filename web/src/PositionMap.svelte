@@ -15,7 +15,7 @@
 
     function status(id) {
         if (!answers.has(id)) return 'unanswered';
-        const correct = answers.get(id);
+        const { correct } = answers.get(id);
         if (correct === null) return 'done';
         return correct ? 'correct' : 'incorrect';
     }

@@ -24,6 +24,11 @@ Why a website: it is free and never expires. A native app installed with a free 
 - The map has one numbered cell per position: green when the latest answer was correct, red when it was not, dark grey when the result is unknown, plain when not done, with a small flag on flagged ones. Tapping a cell opens the position. Numbers follow the collection order whatever the filter.
 - Each collection and each filter shows the share of positions done, and the share answered correctly among those. Only the latest answer to a position counts.
 
+### Progress file
+- "Export progress", on the first screen, saves the flags and the latest answers of the device (correct or not, and when) in one file. A phone opens the share sheet, a computer downloads it.
+- "Import progress" replaces what is on the device with such a file, after a confirmation. Any other file is refused.
+- The file is JSON: `version`, `exportedAt`, `flagged` (question ids) and `answers` (question id to `correct` and `date`, null when unknown).
+
 ### Browse
 - Next follows the map. Random picks a position not done yet, or any other once they all are. Prev returns to the position seen before.
 - "Show answer" reveals without guessing.

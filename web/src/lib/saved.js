@@ -1,12 +1,12 @@
-// What this device remembers: flagged questions and the latest answers. Nothing leaves the browser.
+// What this device remembers: flagged questions and the latest answers. It only leaves the browser through an export.
 import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 
 const PREFIX = 'blunder-quiz-';
 
 export const flagged = new SvelteSet(load('flagged') ?? []);
 
-/** Question id to whether the latest answer was correct. A question in here is "done". */
-export const answers = new SvelteMap(load('answers') ?? doneBeforeResultsWereSaved());
+/** Question id to its latest answer: { correct, date }. A question in here is "done". */
+export const answers = new SvelteMap((load('answers') ?? doneBeforeResultsWereSaved()).map(withDate));
 
 export function toggleFlag(id) {
     if (!flagged.delete(id)) flagged.add(id);
@@ -14,13 +14,29 @@ export function toggleFlag(id) {
 }
 
 export function saveAnswer(id, correct) {
-    answers.set(id, correct);
+    answers.set(id, { correct, date: new Date().toISOString() });
+    save('answers', [...answers]);
+}
+
+/** Drops everything on this device in favour of an imported file. */
+export function replaceProgress(progress) {
+    flagged.clear();
+    for (const id of progress.flagged) flagged.add(id);
+    answers.clear();
+    for (const [id, answer] of Object.entries(progress.answers)) answers.set(id, answer);
+    save('flagged', [...flagged]);
     save('answers', [...answers]);
 }
 
 /** The first version only saved which questions were done, so their result is unknown (null). */
 function doneBeforeResultsWereSaved() {
     return (load('done') ?? []).map((id) => [id, null]);
+}
+
+/** The second version saved true, false or null, without a date. */
+function withDate([id, saved]) {
+    const hasDate = saved !== null && typeof saved === 'object';
+    return [id, hasDate ? saved : { correct: saved, date: null }];
 }
 
 function load(name) {

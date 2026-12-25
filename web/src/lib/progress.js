@@ -1,8 +1,8 @@
-/** `answers` maps a question id to whether its latest answer was correct (null when unknown). */
+/** `answers` maps a question id to its latest answer, whose `correct` is null when unknown. */
 export function progressText(ids, answers) {
     const answered = ids.filter((id) => answers.has(id));
-    const scored = answered.filter((id) => answers.get(id) !== null);
-    const correct = scored.filter((id) => answers.get(id));
+    const scored = answered.filter((id) => answers.get(id).correct !== null);
+    const correct = scored.filter((id) => answers.get(id).correct);
 
     const doneText = `${percent(answered.length, ids.length)} done`;
     if (scored.length === 0) return doneText;
