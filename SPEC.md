@@ -22,7 +22,7 @@ Why a website: it is free and never expires. A native app installed with a free 
 - One button per collection with its position count, plus "All" and "Flagged" (the positions flagged on this device).
 - Then a type filter (All, Double, Take, Checker), a "Random position" button and the map.
 - The map has one numbered cell per position: green when the latest answer was correct, red when it was not, dark grey when the result is unknown, plain when not done, with a small flag on flagged ones. Tapping a cell opens the position. Numbers follow the collection order whatever the filter.
-- Each collection and each filter shows the share of positions done, and the share answered correctly among those. Only the latest answer to a position counts.
+- Each collection and each filter shows how many positions are done, a bar of the results (green correct, red incorrect, dark grey unknown, empty not done) and the share answered correctly among those with a known result. Only the latest answer to a position counts.
 
 ### Progress file
 - "Export progress", on the first screen, saves the flags, the notes and the latest answers of the device (correct or not, and when) in one file. A phone opens the share sheet, a computer downloads it.

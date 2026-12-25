@@ -1,19 +1,18 @@
 import { expect, test } from 'vitest';
-import { progressText } from './progress.js';
+import { countProgress, percent } from './progress.js';
 
-test('correct is a share of the answered questions, not of all of them', () => {
-    const answers = new Map([['a', { correct: true }], ['b', { correct: false }], ['elsewhere', { correct: true }]]);
-    expect(progressText(['a', 'b', 'c', 'd'], answers)).toBe('50% done · 50% correct');
-    expect(progressText(['c', 'd'], answers)).toBe('0% done');
-});
-
-test('an answer with an unknown result counts as done only', () => {
-    expect(progressText(['a', 'b'], new Map([['a', { correct: null }]]))).toBe('50% done');
-    expect(progressText(['a', 'b'], new Map([['a', { correct: null }], ['b', { correct: true }]]))).toBe('100% done · 100% correct');
+test('counts the latest answers of the given positions only', () => {
+    const answers = new Map([
+        ['a', { correct: true }],
+        ['b', { correct: false }],
+        ['c', { correct: null }],
+        ['elsewhere', { correct: true }]
+    ]);
+    expect(countProgress(['a', 'b', 'c', 'd'], answers)).toEqual({ done: 3, correct: 1, incorrect: 1, unknown: 1 });
+    expect(countProgress(['d'], answers)).toEqual({ done: 0, correct: 0, incorrect: 0, unknown: 0 });
 });
 
 test('0% and 100% are only shown when exact', () => {
-    const ids = Array.from({ length: 953 }, (_, i) => String(i));
-    expect(progressText(ids, new Map([['0', { correct: false }]]))).toBe('1% done · 0% correct');
-    expect(progressText(ids, new Map(ids.slice(1).map((id) => [id, { correct: true }])))).toBe('99% done · 100% correct');
+    expect([percent(0, 953), percent(1, 953), percent(952, 953), percent(953, 953)]).toEqual(['0%', '1%', '99%', '100%']);
+    expect(percent(2, 3)).toBe('67%');
 });
