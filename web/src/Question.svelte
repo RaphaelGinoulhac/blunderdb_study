@@ -2,7 +2,7 @@
     import Board from './board/Board.svelte';
     import Details from './Details.svelte';
     import Dice from './Dice.svelte';
-    import { saveAnswer } from './lib/saved.js';
+    import { notes, saveAnswer, saveNote } from './lib/saved.js';
     import { shuffled } from './lib/random.js';
 
     let { id, question, theme } = $props();
@@ -88,5 +88,26 @@
     {#if question.comment}
         <p class="comment">{question.comment}</p>
     {/if}
+    <textarea
+        aria-label="Your note"
+        placeholder="Your note: X because Y, would change if Z"
+        rows="3"
+        value={notes.get(id)?.text ?? ''}
+        oninput={(event) => saveNote(id, event.currentTarget.value)}
+    ></textarea>
     <Details {question} choice={selected ?? choices[0]} />
 {/if}
+
+<style>
+    textarea {
+        padding: 12px 14px;
+        border: 2px solid var(--color-border);
+        border-radius: 12px;
+        background: var(--color-surface);
+        color: inherit;
+        font: inherit; /* 16px or more, or iOS zooms in when typing */
+        resize: vertical;
+        field-sizing: content; /* grows with the text where supported */
+        min-height: 92px;
+    }
+</style>

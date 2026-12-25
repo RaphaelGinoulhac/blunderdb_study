@@ -25,9 +25,9 @@ Why a website: it is free and never expires. A native app installed with a free 
 - Each collection and each filter shows the share of positions done, and the share answered correctly among those. Only the latest answer to a position counts.
 
 ### Progress file
-- "Export progress", on the first screen, saves the flags and the latest answers of the device (correct or not, and when) in one file. A phone opens the share sheet, a computer downloads it.
+- "Export progress", on the first screen, saves the flags, the notes and the latest answers of the device (correct or not, and when) in one file. A phone opens the share sheet, a computer downloads it.
 - "Import progress" replaces what is on the device with such a file, after a confirmation. Any other file is refused.
-- The file is JSON: `version`, `exportedAt`, `flagged` (question ids) and `answers` (question id to `correct` and `date`, null when unknown).
+- The file is JSON: `version`, `exportedAt`, `flagged` (question ids), `answers` (question id to `correct` and `date`, null when unknown) and `notes` (question id to `text` and `date`).
 
 ### Browse
 - Next follows the map. Random picks a position not done yet, or any other once they all are. Prev returns to the position seen before.
@@ -41,6 +41,10 @@ Why a website: it is free and never expires. A native app installed with a free 
 - "Flag" adds the position to "Flagged", or removes it. A "Done" pill appears once the position was answered: green "✓ Done" when the latest answer was correct, red "✗ Done" when it was not. Revealing the answer does not count. Both are saved on the device only.
 - The dice are next to the prompt, not inside the board. The choices are in two columns, so a whole checker question fits on a phone screen without scrolling.
 - First tap selects a choice (a checker move is previewed with arrows). Second tap on it confirms.
+
+### Notes
+- Once the answer is shown, a text box under the blunderDB comment holds your own note. It is hidden before that, since it can give the answer away.
+- It saves on the device as you type. Emptying it removes the note. The progress file carries the notes to the computer.
 
 ### Choices
 | Question | Choices |
@@ -56,11 +60,9 @@ Why a website: it is free and never expires. A native app installed with a free 
 - After answering: correct or wrong, the cost of every choice, and a mark on what was played. Tapping a choice shows its arrows.
 - Then the position's blunderDB comments, oldest first, the equity of each action, and win, gammon and backgammon percentages for both players. For a checker play, the best play and its absolute equity come first, then the percentages of the tapped move. All numbers are the deciding player's, who sits at the bottom.
 
-## Next: phone notes (scoped, not built)
+## Next: phone notes into blunderDB (scoped, not built)
 
-- Writing a note adds it below the existing comment, which stays untouched.
-- "Share notes" sends one file from the phone (AirDrop or iCloud Drive).
-- A command on the computer adds each note to the `.db` as a new comment. Running it twice adds nothing twice.
+- A command on the computer reads the progress file and adds each note to the `.db` as a new comment, below the existing one, which stays untouched. Running it twice adds nothing twice.
 - The command backs up the `.db` first and needs blunderDB closed. It is the only thing that writes to the `.db`, and it may upgrade the file's schema.
 - Notes become public at the next publish, like other comments.
 

@@ -1,4 +1,4 @@
-// What this device remembers: flagged questions and the latest answers. It only leaves the browser through an export.
+// What this device remembers: flagged questions, the latest answers and notes. It only leaves the browser through an export.
 import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 
 const PREFIX = 'blunder-quiz-';
@@ -7,6 +7,9 @@ export const flagged = new SvelteSet(load('flagged') ?? []);
 
 /** Question id to its latest answer: { correct, date }. A question in here is "done". */
 export const answers = new SvelteMap((load('answers') ?? doneBeforeResultsWereSaved()).map(withDate));
+
+/** Question id to the note written on this device: { text, date }. */
+export const notes = new SvelteMap(load('notes') ?? []);
 
 export function toggleFlag(id) {
     if (!flagged.delete(id)) flagged.add(id);
@@ -18,14 +21,24 @@ export function saveAnswer(id, correct) {
     save('answers', [...answers]);
 }
 
+/** An empty note is removed. */
+export function saveNote(id, text) {
+    if (text.trim() === '') notes.delete(id);
+    else notes.set(id, { text, date: new Date().toISOString() });
+    save('notes', [...notes]);
+}
+
 /** Drops everything on this device in favour of an imported file. */
 export function replaceProgress(progress) {
     flagged.clear();
     for (const id of progress.flagged) flagged.add(id);
     answers.clear();
     for (const [id, answer] of Object.entries(progress.answers)) answers.set(id, answer);
+    notes.clear();
+    for (const [id, note] of Object.entries(progress.notes)) notes.set(id, note);
     save('flagged', [...flagged]);
     save('answers', [...answers]);
+    save('notes', [...notes]);
 }
 
 /** The first version only saved which questions were done, so their result is unknown (null). */

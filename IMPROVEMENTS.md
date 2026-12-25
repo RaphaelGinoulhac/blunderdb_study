@@ -4,17 +4,15 @@ The goal is to build pattern recognition through deliberate reasoning. Memorizin
 
 ## To build, in order
 
-1. **Notes on the phone.** 430 of the 953 positions in "Blunders or Comments" have no comment (December 2026). Start with a text box saved on the device and a "Share notes" button. Writing the notes back to the `.db` comes later, see "Phone notes" in [SPEC.md](SPEC.md).
-2. **Flagged positions back into blunderDB.** A command on the computer reads the exported progress file and builds a "Flagged on phone" collection.
+1. **Flags and notes back into blunderDB.** A command on the computer reads the exported progress file, adds the notes as comments and builds a "Flagged on phone" collection. See "Next" in [SPEC.md](SPEC.md) for the notes.
    - Question ids are a hash of the position, so the command recomputes the hashes from the `.db` to find each position. The prefix of an id says which friend's file it belongs to.
    - It writes to the `.db`: back it up first, with blunderDB closed.
-   - The phone notes could travel in the same file.
-3. **Filters that combine**, on the collection screen. Example: checker plays, not done, costing at least 0.200.
+   - 430 of the 953 positions in "Blunders or Comments" have no comment (December 2026).
+2. **Filters that combine**, on the collection screen. Example: checker plays, not done, costing at least 0.200.
    - Type: All, Double, Take, Checker (exists today).
    - Result: any, not done, incorrect. The filters apply to the map, which becomes a visible to-do list.
    - Size of the blunder: any, or above a cost. 141 of the 953 cost at least 0.200.
-4. **Copy the position ID (XGID)**, to find a flagged position in blunderDB. To check first: how its search accepts one.
-5. **Prettier progress.** The share done and correct is a line of small grey text under each collection and type. Something visual would read faster, for example a thin bar per row: correct, incorrect, not done.
+3. **Prettier progress.** The share done and correct is a line of small grey text under each collection and type. Something visual would read faster, for example a thin bar per row: correct, incorrect, not done.
 
 ## Where to do what
 
@@ -23,10 +21,10 @@ The goal is to build pattern recognition through deliberate reasoning. Memorizin
 | Import matches and analyse them | Answer positions, a few every day |
 | Choose positions: collections, `./make-blunders.sh` | Flag the ones you cannot explain |
 | Classify by theme, search for similar positions | Read comments after answering |
-| Write and edit comments | Write short notes (once built) |
+| Write and edit comments | Write short notes |
 | Dig into a flagged position: other moves, variations | Browse `reference` to compare with known doubles |
 
-Flags and "Done" ticks stay on the phone. Until item 2 is built, open "Flagged" on the phone while working in blunderDB.
+Flags, notes and "Done" ticks stay on the phone. Until item 1 is built, open "Flagged" on the phone while working in blunderDB.
 
 ## How to study
 

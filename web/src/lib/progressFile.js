@@ -1,8 +1,15 @@
-// The exported progress: { version, exportedAt, flagged: [id], answers: { id: { correct, date } } }.
+// The exported progress: { version, exportedAt, flagged: [id], answers: { id: { correct, date } }, notes: { id: { text, date } } }.
 const VERSION = 1;
 
-export function progressToText(flagged, answers, exportedAt) {
-    return JSON.stringify({ version: VERSION, exportedAt, flagged: [...flagged], answers: Object.fromEntries(answers) }, null, 2);
+export function progressToText({ flagged, answers, notes }, exportedAt) {
+    const progress = {
+        version: VERSION,
+        exportedAt,
+        flagged: [...flagged],
+        answers: Object.fromEntries(answers),
+        notes: Object.fromEntries(notes)
+    };
+    return JSON.stringify(progress, null, 2);
 }
 
 /** Throws when the text is not a progress file, so that an import never replaces progress with garbage. */
@@ -11,11 +18,16 @@ export function progressFromText(text) {
     if (progress?.version !== VERSION) throw new Error('not a progress file of this version');
     if (!Array.isArray(progress.flagged) || !progress.flagged.every((id) => typeof id === 'string')) throw new Error('unreadable flags');
     if (!isObject(progress.answers) || !Object.values(progress.answers).every(isAnswer)) throw new Error('unreadable answers');
+    if (!isObject(progress.notes) || !Object.values(progress.notes).every(isNote)) throw new Error('unreadable notes');
     return progress;
 }
 
 function isAnswer(value) {
     return isObject(value) && [true, false, null].includes(value.correct) && (value.date === null || typeof value.date === 'string');
+}
+
+function isNote(value) {
+    return isObject(value) && typeof value.text === 'string' && typeof value.date === 'string';
 }
 
 function isObject(value) {
