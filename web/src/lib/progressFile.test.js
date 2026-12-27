@@ -3,7 +3,7 @@ import { progressFromText, progressToText } from './progressFile.js';
 
 const date = '2026-12-25T10:00:00.000Z';
 const flagged = new Set(['a', 'lea/b']);
-const answers = new Map([['a', { correct: false, date }], ['c', { correct: null, date: null }]]);
+const answers = new Map([['a', { correct: false, date }], ['b', { correct: true, date, failed: true }], ['c', { correct: null, date: null }]]);
 const notes = new Map([['a', { text: 'Blot in the board, "no" double', date }]]);
 const saved = { flagged, answers, notes };
 
@@ -25,6 +25,7 @@ test('anything else is refused', () => {
         JSON.stringify({ ...file, flagged: [1] }),
         JSON.stringify({ ...file, answers: [] }),
         JSON.stringify({ ...file, answers: { a: true } }),
+        JSON.stringify({ ...file, answers: { a: { correct: true, date, failed: 'yes' } } }),
         JSON.stringify({ ...file, notes: { a: 'text' } })
     ];
     for (const text of broken) expect(() => progressFromText(text), text).toThrow();

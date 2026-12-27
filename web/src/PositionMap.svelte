@@ -1,8 +1,9 @@
 <script>
     import { onMount } from 'svelte';
+    import { hasFailed } from './lib/progress.js';
     import { answers, flagged } from './lib/saved.js';
 
-    /** One numbered cell per position, coloured by the latest answer. `lastSeenId` is scrolled into view. */
+    /** One numbered cell per position, coloured by the latest answer, with a red border when ever failed. `lastSeenId` is scrolled into view. */
     let { ids, numbers, lastSeenId, onpick } = $props();
 
     let map;
@@ -25,8 +26,9 @@
     {#each ids as id, index (id)}
         <button
             class={status(id)}
+            class:failed={hasFailed(answers.get(id))}
             class:last-seen={id === lastSeenId}
-            aria-label={`Position ${numbers.get(id)}, ${status(id)}${flagged.has(id) ? ', flagged' : ''}`}
+            aria-label={`Position ${numbers.get(id)}, ${status(id)}${status(id) === 'correct' && hasFailed(answers.get(id)) ? ', failed before' : ''}${flagged.has(id) ? ', flagged' : ''}`}
             onclick={() => onpick(index)}
         >
             {numbers.get(id)}
@@ -71,6 +73,10 @@
 
     .done {
         background: color-mix(in srgb, var(--color-text) 15%, var(--color-surface));
+    }
+
+    .failed {
+        border: 2px solid var(--color-danger);
     }
 
     .last-seen {

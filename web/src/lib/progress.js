@@ -12,6 +12,11 @@ export function countProgress(ids, answers) {
     };
 }
 
+/** Whether a position was ever answered wrong. `failed` remembers it once a later answer is correct. */
+export function hasFailed(answer) {
+    return answer?.correct === false || answer?.failed === true;
+}
+
 /** 0% and 100% are only shown when exact: 1 of 953 reads 1%, and 952 of 953 reads 99%. */
 export function percent(part, total) {
     if (part === 0) return '0%';

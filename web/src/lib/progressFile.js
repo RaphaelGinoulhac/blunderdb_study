@@ -1,4 +1,4 @@
-// The exported progress: { version, exportedAt, flagged: [id], answers: { id: { correct, date } }, notes: { id: { text, date } } }.
+// The exported progress: { version, exportedAt, flagged: [id], answers: { id: { correct, date, failed } }, notes: { id: { text, date } } }.
 const VERSION = 1;
 
 export function progressToText({ flagged, answers, notes }, exportedAt) {
@@ -22,8 +22,14 @@ export function progressFromText(text) {
     return progress;
 }
 
+/** Files exported before `failed` existed do not have it. */
 function isAnswer(value) {
-    return isObject(value) && [true, false, null].includes(value.correct) && (value.date === null || typeof value.date === 'string');
+    return (
+        isObject(value) &&
+        [true, false, null].includes(value.correct) &&
+        (value.date === null || typeof value.date === 'string') &&
+        [true, false, undefined].includes(value.failed)
+    );
 }
 
 function isNote(value) {

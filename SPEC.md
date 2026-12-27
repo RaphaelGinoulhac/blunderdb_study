@@ -19,15 +19,15 @@ Why a website: it is free and never expires. A native app installed with a free 
 ## Behaviour
 
 ### Start
-- One button per collection. Below a line, three groups across all collections: "All", "Flagged" (on this device) and "With Comment" (a blunderDB comment, or a note written on this device). The comments of the "reference" collection do not count, they are not informative.
+- One button per collection. Below a line, four groups across all collections: "All", "Flagged" (on this device), "Failed at least once" (a wrong answer on this device, even if a later one was correct) and "With Comment" (a blunderDB comment, or a note written on this device). The comments of the "reference" collection do not count, they are not informative.
 - Then a type filter (All, Double, Take, Checker), a "Random position" button and the map.
-- The map has one numbered cell per position: green when the latest answer was correct, red when it was not, dark grey when the result is unknown, plain when not done, with a small flag on flagged ones. Tapping a cell opens the position. Numbers follow the collection order whatever the filter.
+- The map has one numbered cell per position: green when the latest answer was correct, red when it was not, dark grey when the result is unknown, plain when not done, with a small flag on flagged ones. A red border on a green cell means it was failed before. Tapping a cell opens the position. Numbers follow the collection order whatever the filter.
 - Each collection and each filter shows how many positions are done, a bar of the results (green correct, red incorrect, dark grey unknown, empty not done) and the share answered correctly among those with a known result. Only the latest answer to a position counts.
 
 ### Progress file
 - "Export progress", on the first screen, saves the flags, the notes and the latest answers of the device (correct or not, and when) in one file. A phone opens the share sheet, a computer downloads it.
 - "Import progress" replaces what is on the device with such a file, after a confirmation. Any other file is refused.
-- The file is JSON: `version`, `exportedAt`, `flagged` (question ids), `answers` (question id to `correct` and `date`, null when unknown) and `notes` (question id to `text` and `date`).
+- The file is JSON: `version`, `exportedAt`, `flagged` (question ids), `answers` (question id to `correct` and `date`, null when unknown, and `failed`, true when wrong at least once) and `notes` (question id to `text` and `date`).
 
 ### Browse
 - Next follows the map. Random picks a position not done yet, or any other once they all are. Prev returns to the position seen before.

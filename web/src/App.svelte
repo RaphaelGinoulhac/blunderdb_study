@@ -1,6 +1,7 @@
 <script>
     import { applyThemeTokens } from './board/blunderdb/themes.js';
-    import { flagged, notes } from './lib/saved.js';
+    import { hasFailed } from './lib/progress.js';
+    import { answers, flagged, notes } from './lib/saved.js';
     import Browse from './Browse.svelte';
     import Collection from './Collection.svelte';
     import ProgressLabel from './ProgressLabel.svelte';
@@ -39,6 +40,7 @@
         return [
             { name: 'All', questionIds: all },
             { name: 'Flagged', questionIds: [...flagged].filter((id) => questions[id]) },
+            { name: 'Failed at least once', questionIds: all.filter((id) => hasFailed(answers.get(id))) },
             { name: 'With Comment', questionIds: all.filter((id) => notes.has(id) || hasUsefulComment(id, questions)) }
         ];
     }

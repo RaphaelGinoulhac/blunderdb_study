@@ -1,11 +1,12 @@
 // What this device remembers: flagged questions, the latest answers and notes. It only leaves the browser through an export.
 import { SvelteMap, SvelteSet } from 'svelte/reactivity';
+import { hasFailed } from './progress.js';
 
 const PREFIX = 'blunder-quiz-';
 
 export const flagged = new SvelteSet(load('flagged') ?? []);
 
-/** Question id to its latest answer: { correct, date }. A question in here is "done". */
+/** Question id to its latest answer: { correct, date, failed }. A question in here is "done". `failed`: wrong at least once. */
 export const answers = new SvelteMap((load('answers') ?? doneBeforeResultsWereSaved()).map(withDate));
 
 /** Question id to the note written on this device: { text, date }. */
@@ -17,7 +18,8 @@ export function toggleFlag(id) {
 }
 
 export function saveAnswer(id, correct) {
-    answers.set(id, { correct, date: new Date().toISOString() });
+    const failed = !correct || hasFailed(answers.get(id));
+    answers.set(id, { correct, date: new Date().toISOString(), failed });
     save('answers', [...answers]);
 }
 
