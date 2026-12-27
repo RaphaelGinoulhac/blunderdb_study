@@ -155,6 +155,9 @@ func TestTakeQuestion(t *testing.T) {
 	if take.Equity != -1.1 {
 		t.Errorf("take equity = %v, want the doubled player's -1.1", take.Equity)
 	}
+	if q.EquityBefore == nil || *q.EquityBefore != -0.7 {
+		t.Errorf("equity before the double = %v, want the doubled player's -0.7", q.EquityBefore)
+	}
 }
 
 func TestTakeChancesAreSeenFromTheDoubledPlayer(t *testing.T) {

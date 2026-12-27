@@ -9,7 +9,14 @@
 
     // The best play is the one costing nothing, even when another move is shown on the board.
     const bestPlay = $derived(question.choices.find((c) => c.correct && c.cost === 0) ?? choice);
-    const equities = $derived(question.kind === 'double' ? doubleEquities(question.choices) : question.kind === 'take' ? question.choices : [bestPlay]);
+    const equities = $derived(equitiesOf(question));
+
+    function equitiesOf({ kind, choices, equityBefore }) {
+        if (kind === 'double') return doubleEquities(choices);
+        if (kind === 'checker') return [bestPlay];
+        if (equityBefore === undefined) return choices; // a quiz file saved by an older version
+        return [{ label: 'Before the double', equity: equityBefore }, ...choices];
+    }
 
     /** Not doubling has one equity, shown under the name that fits: "No double" or "Too good". */
     function doubleEquities([noDouble, take, pass, tooGood]) {

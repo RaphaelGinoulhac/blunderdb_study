@@ -58,7 +58,7 @@ Why a website: it is free and never expires. A native app installed with a free 
 - "No double" and "Too good" are different answers: "Too good" fits when not doubling is worth more than a pass, "No double" otherwise. When not doubling is right, the other one is wrong and marked "Wrong reason" instead of a cost, since the play itself loses nothing. When doubling is right, both are wrong and cost the same.
 - The cost of a double/take or double/pass answer adds the doubler's error and the responder's error.
 - After answering: correct or wrong, the cost of every choice, and a mark on what was played. Tapping a choice shows its arrows.
-- Then the position's blunderDB comments, oldest first, the equity of each action, and win, gammon and backgammon percentages for both players. For a checker play, the best play and its absolute equity come first, then the percentages of the tapped move. All numbers are the deciding player's, who sits at the bottom.
+- Then the position's blunderDB comments, oldest first, the equity of each action (for a take question, also the equity before the double), and win, gammon and backgammon percentages for both players. For a checker play, the best play and its absolute equity come first, then the percentages of the tapped move. All numbers are the deciding player's, who sits at the bottom.
 
 ## Next: phone notes into blunderDB (scoped, not built)
 

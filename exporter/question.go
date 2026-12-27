@@ -31,6 +31,8 @@ type question struct {
 	Choices  []choice        `json:"choices"`
 	Chances  *chances        `json:"chances,omitempty"` // cube questions; checker moves carry their own
 	Comment  string          `json:"comment,omitempty"`
+	// EquityBefore is the deciding player's equity had there been no double (take questions only).
+	EquityBefore *float64 `json:"equityBefore,omitempty"`
 }
 
 type choice struct {
@@ -72,7 +74,8 @@ func newQuestion(pos domain.Position, a *domain.PositionAnalysis) (*question, er
 	opponent := [3]float64{c.OpponentWinChances, c.OpponentGammonChances, c.OpponentBackgammonChances}
 	if domain.IsResponsePosition(&pos) {
 		// The analysis is the doubler's, and here "you" are the one doubled.
-		return &question{Position: pos, Kind: "take", Choices: takeChoices(a), Chances: &chances{opponent, you}}, nil
+		equityBefore := -c.CubefulNoDoubleEquity
+		return &question{Position: pos, Kind: "take", Choices: takeChoices(a), Chances: &chances{opponent, you}, EquityBefore: &equityBefore}, nil
 	}
 	return &question{Position: pos, Kind: "double", Choices: doubleChoices(a), Chances: &chances{you, opponent}}, nil
 }
