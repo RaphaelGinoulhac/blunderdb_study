@@ -51,11 +51,12 @@
     }
 </script>
 
-{#if blundered}
-    <BlunderBanner onend={() => (blundered = false)} />
-{/if}
-
-<Board position={question.position} {theme} move={arrows} offered={question.kind === 'take'} />
+<div class="board-wrap">
+    <Board position={question.position} {theme} move={arrows} offered={question.kind === 'take'} />
+    {#if blundered}
+        <BlunderBanner onend={() => (blundered = false)} />
+    {/if}
+</div>
 
 <div class="status">
     <p class="prompt" class:right={chosen?.correct} class:wrong={chosen && !chosen.correct} role="status">
@@ -107,6 +108,10 @@
 {/if}
 
 <style>
+    .board-wrap {
+        position: relative;
+    }
+
     textarea {
         padding: 12px 14px;
         border: 2px solid var(--color-border);

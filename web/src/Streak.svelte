@@ -10,4 +10,10 @@
 
 <svelte:document onvisibilitychange={() => (today = localDay(new Date()))} />
 
-<p class="muted">{days.current} {days.current === 1 ? 'day' : 'days'} in a row (best {days.best})</p>
+<p class="streak">🚀 Streak: {days.current} {days.current === 1 ? 'day' : 'days'} in a row (best {days.best})</p>
+
+<style>
+    .streak {
+        color: var(--color-danger);
+    }
+</style>

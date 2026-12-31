@@ -25,7 +25,7 @@ Why a website: it is free and never expires. A native app installed with a free 
 - Each collection and each filter shows how many positions are done, a bar of the results (green correct, red incorrect, dark grey unknown, empty not done) and the share answered correctly among those with a known result. Only the latest answer to a position counts.
 
 ### Daily streak
-- The first screen shows "12 days in a row (best 21)".
+- The first screen shows "🚀 Streak: 12 days in a row (best 21)" in red.
 - A day is active once a position is answered on it, right or wrong, in any collection. Revealing and flagging do not count. The day is the phone's local date.
 - The current streak ends today, or yesterday while today is not done yet. Otherwise it is 0. The best streak is the longest run of active days.
 - Active days are saved apart from the answers, because answering a position again overwrites its date. The count starts with this feature.
@@ -47,7 +47,7 @@ Why a website: it is free and never expires. A native app installed with a free 
 - "Flag" adds the position to "Flagged", or removes it. A "Done" pill appears once the position was answered: green "✓ Done" when the latest answer was correct, red "✗ Done" when it was not. Revealing the answer does not count. Both are saved on the device only.
 - The dice are next to the prompt, not inside the board. The choices are in two columns, so a whole checker question fits on a phone screen without scrolling.
 - First tap selects a choice (a checker move is previewed with arrows). Second tap on it confirms.
-- Confirming a wrong choice that costs more than 0.200 shows a "You blundered" banner: red uppercase text on a grey band, fixed near the top over the board, ignoring taps. It fades in, holds and fades out in 1.5 seconds. "Show answer" and "Wrong reason" do not trigger it.
+- Confirming a wrong choice that costs more than 0.200 shows a "You blundered" banner: red uppercase Cinzel (Trajan-style serif) text on a grey band, centred on the board, ignoring taps. It fades in, holds and fades out in 2 seconds. "Show answer" and "Wrong reason" do not trigger it.
 
 ### Notes
 - Once the answer is shown, a text box under the blunderDB comment holds your own note. It is hidden before that, since it can give the answer away.

@@ -1,3 +1,10 @@
+/* Cinzel (SIL Open Font License): the banner's Trajan-style caps, the Dark Souls title look. */
+@font-face {
+    font-family: 'Cinzel';
+    font-weight: 700;
+    src: url('fonts/cinzel.woff2') format('woff2');
+}
+
 /* The colours come from blunderDB's themes (applyThemeTokens). */
 * {
     box-sizing: border-box;
