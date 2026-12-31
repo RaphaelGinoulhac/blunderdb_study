@@ -47,6 +47,7 @@ Why a website: it is free and never expires. A native app installed with a free 
 - "Flag" adds the position to "Flagged", or removes it. A "Done" pill appears once the position was answered: green "✓ Done" when the latest answer was correct, red "✗ Done" when it was not. Revealing the answer does not count. Both are saved on the device only.
 - The dice are next to the prompt, not inside the board. The choices are in two columns, so a whole checker question fits on a phone screen without scrolling.
 - First tap selects a choice (a checker move is previewed with arrows). Second tap on it confirms.
+- Confirming a wrong choice that costs more than 0.200 shows a "You blundered" banner: red uppercase text on a grey band, fixed near the top over the board, ignoring taps. It fades in, holds and fades out in 1.5 seconds. "Show answer" and "Wrong reason" do not trigger it.
 
 ### Notes
 - Once the answer is shown, a text box under the blunderDB comment holds your own note. It is hidden before that, since it can give the answer away.

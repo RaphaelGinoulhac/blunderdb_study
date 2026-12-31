@@ -1,4 +1,5 @@
 <script>
+    import BlunderBanner from './BlunderBanner.svelte';
     import Board from './board/Board.svelte';
     import Details from './Details.svelte';
     import Dice from './Dice.svelte';
@@ -8,6 +9,7 @@
     let { id, question, theme } = $props();
 
     const PROMPTS = { checker: 'Your move', double: 'Your cube decision', take: 'You are doubled' };
+    const BLUNDER_COST = 0.2; // above this, a wrong answer shows the banner
 
     // The parent remounts this component for each question, so the order is drawn once.
     // svelte-ignore state_referenced_locally
@@ -16,6 +18,7 @@
     let selected = $state.raw(null);
     let chosen = $state.raw(null);
     let revealed = $state(false);
+    let blundered = $state(false);
 
     const arrows = $derived(question.kind === 'checker' && selected ? selected.label : '');
 
@@ -23,6 +26,7 @@
         if (!revealed && selected === choice) {
             chosen = choice;
             saveAnswer(id, choice.correct);
+            blundered = !choice.correct && !choice.wrongReason && choice.cost > BLUNDER_COST;
             reveal();
             return;
         }
@@ -46,6 +50,10 @@
         return choice === chosen ? 'wrong' : '';
     }
 </script>
+
+{#if blundered}
+    <BlunderBanner onend={() => (blundered = false)} />
+{/if}
 
 <Board position={question.position} {theme} move={arrows} offered={question.kind === 'take'} />
 
