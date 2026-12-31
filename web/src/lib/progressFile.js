@@ -1,13 +1,14 @@
-// The exported progress: { version, exportedAt, flagged: [id], answers: { id: { correct, date, failed } }, notes: { id: { text, date } } }.
+// The exported progress: { version, exportedAt, flagged: [id], answers: { id: { correct, date, failed } }, notes: { id: { text, date } }, activeDays: ['YYYY-MM-DD'] }.
 const VERSION = 1;
 
-export function progressToText({ flagged, answers, notes }, exportedAt) {
+export function progressToText({ flagged, answers, notes, activeDays }, exportedAt) {
     const progress = {
         version: VERSION,
         exportedAt,
         flagged: [...flagged],
         answers: Object.fromEntries(answers),
-        notes: Object.fromEntries(notes)
+        notes: Object.fromEntries(notes),
+        activeDays: [...activeDays]
     };
     return JSON.stringify(progress, null, 2);
 }
@@ -19,6 +20,7 @@ export function progressFromText(text) {
     if (!Array.isArray(progress.flagged) || !progress.flagged.every((id) => typeof id === 'string')) throw new Error('unreadable flags');
     if (!isObject(progress.answers) || !Object.values(progress.answers).every(isAnswer)) throw new Error('unreadable answers');
     if (!isObject(progress.notes) || !Object.values(progress.notes).every(isNote)) throw new Error('unreadable notes');
+    if (progress.activeDays !== undefined && !isDayList(progress.activeDays)) throw new Error('unreadable active days');
     return progress;
 }
 
@@ -34,6 +36,10 @@ function isAnswer(value) {
 
 function isNote(value) {
     return isObject(value) && typeof value.text === 'string' && typeof value.date === 'string';
+}
+
+function isDayList(value) {
+    return Array.isArray(value) && value.every((day) => typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day));
 }
 
 function isObject(value) {

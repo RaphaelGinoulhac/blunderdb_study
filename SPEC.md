@@ -24,10 +24,16 @@ Why a website: it is free and never expires. A native app installed with a free 
 - The map has one numbered cell per position: green when the latest answer was correct, red when it was not, dark grey when the result is unknown, plain when not done, with a small flag on flagged ones. A red border on a green cell means it was failed before. Tapping a cell opens the position. Numbers follow the collection order whatever the filter.
 - Each collection and each filter shows how many positions are done, a bar of the results (green correct, red incorrect, dark grey unknown, empty not done) and the share answered correctly among those with a known result. Only the latest answer to a position counts.
 
+### Daily streak
+- The first screen shows "12 days in a row (best 21)".
+- A day is active once a position is answered on it, right or wrong, in any collection. Revealing and flagging do not count. The day is the phone's local date.
+- The current streak ends today, or yesterday while today is not done yet. Otherwise it is 0. The best streak is the longest run of active days.
+- Active days are saved apart from the answers, because answering a position again overwrites its date. The count starts with this feature.
+
 ### Progress file
-- "Export progress", on the first screen, saves the flags, the notes and the latest answers of the device (correct or not, and when) in one file. A phone opens the share sheet, a computer downloads it.
+- "Export progress", on the first screen, saves the flags, the notes, the latest answers of the device (correct or not, and when) and the active days in one file. A phone opens the share sheet, a computer downloads it.
 - "Import progress" replaces what is on the device with such a file, after a confirmation. Any other file is refused.
-- The file is JSON: `version`, `exportedAt`, `flagged` (question ids), `answers` (question id to `correct` and `date`, null when unknown, and `failed`, true when wrong at least once) and `notes` (question id to `text` and `date`).
+- The file is JSON: `version`, `exportedAt`, `flagged` (question ids), `answers` (question id to `correct` and `date`, null when unknown, and `failed`, true when wrong at least once), `notes` (question id to `text` and `date`) and `activeDays` (`YYYY-MM-DD`). A file without `activeDays` still imports and leaves the streak on the device as it is.
 
 ### Browse
 - Next follows the map. Random picks a position not done yet, or any other once they all are. Prev returns to the position seen before.

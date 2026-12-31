@@ -1,6 +1,6 @@
 // What this device remembers: flagged questions, the latest answers and notes. It only leaves the browser through an export.
 import { SvelteMap, SvelteSet } from 'svelte/reactivity';
-import { hasFailed } from './progress.js';
+import { hasFailed, localDay } from './progress.js';
 
 const PREFIX = 'blunder-quiz-';
 
@@ -12,6 +12,9 @@ export const answers = new SvelteMap((load('answers') ?? doneBeforeResultsWereSa
 /** Question id to the note written on this device: { text, date }. */
 export const notes = new SvelteMap(load('notes') ?? []);
 
+/** Local days (YYYY-MM-DD) with at least one answer, for the daily streak. Not derived from the answer dates: re-answering a position overwrites its date. */
+export const activeDays = new SvelteSet(load('activeDays') ?? []);
+
 export function toggleFlag(id) {
     if (!flagged.delete(id)) flagged.add(id);
     save('flagged', [...flagged]);
@@ -19,8 +22,11 @@ export function toggleFlag(id) {
 
 export function saveAnswer(id, correct) {
     const failed = !correct || hasFailed(answers.get(id));
-    answers.set(id, { correct, date: new Date().toISOString(), failed });
+    const now = new Date();
+    answers.set(id, { correct, date: now.toISOString(), failed });
     save('answers', [...answers]);
+    activeDays.add(localDay(now));
+    save('activeDays', [...activeDays]);
 }
 
 /** An empty note is removed. */
@@ -41,6 +47,11 @@ export function replaceProgress(progress) {
     save('flagged', [...flagged]);
     save('answers', [...answers]);
     save('notes', [...notes]);
+    if (progress.activeDays) {
+        activeDays.clear();
+        for (const day of progress.activeDays) activeDays.add(day);
+        save('activeDays', [...activeDays]);
+    }
 }
 
 /** The first version only saved which questions were done, so their result is unknown (null). */

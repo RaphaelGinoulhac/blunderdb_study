@@ -1,13 +1,13 @@
 <script>
     import { progressFromText, progressToText } from './lib/progressFile.js';
-    import { answers, flagged, notes, replaceProgress } from './lib/saved.js';
+    import { activeDays, answers, flagged, notes, replaceProgress } from './lib/saved.js';
 
     let message = $state('');
 
     async function exportProgress() {
         message = '';
         const now = new Date();
-        const text = progressToText({ flagged, answers, notes }, now.toISOString());
+        const text = progressToText({ flagged, answers, notes, activeDays }, now.toISOString());
         const name = `blunder-progress-${now.toLocaleDateString('sv')}`; // Swedish dates read 2026-12-25
         const json = new File([text], `${name}.json`, { type: 'application/json' });
         const plain = new File([text], `${name}.txt`, { type: 'text/plain' }); // some phones refuse to share .json

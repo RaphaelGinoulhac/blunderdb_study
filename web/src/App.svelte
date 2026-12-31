@@ -6,6 +6,7 @@
     import Collection from './Collection.svelte';
     import ProgressLabel from './ProgressLabel.svelte';
     import ProgressTransfer from './ProgressTransfer.svelte';
+    import Streak from './Streak.svelte';
 
     let quiz = $state.raw(null);
     let error = $state('');
@@ -84,6 +85,7 @@
 {:else if !collection}
     <main>
         <h1>Blunders</h1>
+        <Streak />
         {@render list(quiz.collections)}
         <hr />
         {@render list(groups)}
